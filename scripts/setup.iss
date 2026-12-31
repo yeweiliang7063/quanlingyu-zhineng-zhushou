@@ -48,6 +48,7 @@ Source: "..\package.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\test\*"; DestDir: "{app}\test"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\test-lib\*"; DestDir: "{app}\test-lib"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\icon.png"; DestDir: "{app}"; Flags: ignoreversion
 

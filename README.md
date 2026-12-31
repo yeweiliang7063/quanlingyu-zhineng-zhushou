@@ -285,3 +285,7 @@ iscc scripts\setup.iss                  # 用 Inno Setup 生成 dist\全领域�
 ```
 
 注意：`--donor` 指向的 Electron 壳目录仅作为运行时来源，构建产物覆盖 `desktop\全领域智能助手.exe`。当前版本 1.0.2（根目录与 `shell\package.json`、`scripts\setup.iss` 三处一致）。
+
+## 许可
+
+个人使用免费，禁止商用：个人可免费下载、安装、自用、学习、研究及为自用修改源码；不得用于商业目的、经营场所生产工具或对外收费服务，不得删除作者署名与本许可，未经作者书面同意不得公开再分发。完整条款见 [LICENSE](LICENSE)（Copyright (c) 2026 yeweiliang7063）。

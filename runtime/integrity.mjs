@@ -13,7 +13,7 @@ import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const ROOT_PROTECTED_FILES = ['server.mjs', 'start.ps1', 'package.json', 'README.md', 'icon.ico', 'icon.png']
+export const ROOT_PROTECTED_FILES = ['server.mjs', 'start.ps1', 'package.json', 'README.md', 'LICENSE', 'icon.ico', 'icon.png']
 export const ROOT_PROTECTED_DIRS = ['runtime', 'web', 'builtin', 'shell', 'scripts', 'tools', 'desktop', 'test', 'test-lib']
 const SKIP_TOP_DIRS = new Set(['data', 'dist', 'node_modules', '.tmp'])
 const RUNTIME_SKIP_DIRS = new Set(['runtime/node', 'runtime/pwsh'])
