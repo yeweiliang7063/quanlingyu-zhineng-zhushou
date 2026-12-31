@@ -1,0 +1,15 @@
+# 运行数据与本地工作产物
+/data/
+/dist/
+*.log
+
+# 二进制/随包运行时（安装包提供，不入源码库）
+/desktop/
+/runtime/node/
+/runtime/pwsh/
+
+# 临时文件
+.tmp/
+node_modules/
+Thumbs.db
+.DS_Store
