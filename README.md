@@ -2,6 +2,8 @@
 
 全领域智能助手，主从模式 + 领域专家直聊：主助手分析需求、拆单派单，9 个一级大类专家专员各自干活（未内置领域自动组建动态专项专员，绝不因领域不在目录而拒绝或卡死），主助手验收汇总交付；也可从左侧面板「领域专家」入口任选专家直接多轮对话、发布任务。
 
+![全领域智能助手界面](docs/screenshot.png)
+
 助手不拒绝任何任务：软件不按任务类型、领域、格式做前置拦截，能不能执行由模型判断并尽力完成。底线（写在主助手与子助手预设中）：不写恶意代码、不提供可执行的恶意程序或攻击脚本、不自动发起攻击；授权范围内的安全审计、漏洞检测与防御修复可正常处理，但不自动执行攻击行为。
 
 独立端：纯 Node 后端（自带运行时）+ 浏览器前端 + Electron 桌面壳，端口 8790，不依赖宿主。
@@ -211,6 +213,7 @@ D:\全领域智能助手
 ├─ desktop\全领域智能助手.exe    Electron 桌面壳
 ├─ shell\                 壳源码（main.mjs 启停后端与窗口、mdstudio-window.mjs 内置编辑器窗口、registry-openwith.mjs 打开方式注册、preload.cjs、splash.html、package.json）
 ├─ tools\mdstudio\index.html  内置 MD Studio Markdown 编辑界面（文件树、搜索、编辑/实时预览）
+├─ docs\screenshot.png    界面截图（README 配图，不进安装包）
 ├─ scripts\build-shell.mjs  重新构建桌面壳
 ├─ runtime\               核心逻辑（node\node.exe 与 pwsh\pwsh.exe 7.7.1 随包运行时）
 │  ├─ paths.mjs config.mjs secrets.mjs llm.mjs sessions.mjs records.mjs
