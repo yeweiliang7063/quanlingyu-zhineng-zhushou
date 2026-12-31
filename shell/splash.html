@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>全领域智能助手</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 7vh; box-sizing: border-box; gap: 14px;
+    background: #05070d;
+    color: #fff3d6; font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; user-select: none;
+  }
+  .splash-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: url('../../../web/splash-bg.jpg?v=2') center / cover no-repeat;
+  }
+  #dragonCanvas {
+    position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(255, 214, 92, .92)) drop-shadow(0 0 30px rgba(255, 170, 36, .7)) drop-shadow(0 0 64px rgba(255, 130, 12, .42));
+  }
+  body::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5, 7, 13, 0) 58%, rgba(5, 7, 13, .66) 100%);
+  }
+  h1, p { position: relative; z-index: 3; }
+  h1 {
+    margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 7px; text-indent: 7px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .9), 0 0 22px rgba(255, 190, 70, .35);
+  }
+  p { margin: 0; font-size: 13px; color: #ead8b8; letter-spacing: 3px; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+</style>
+</head>
+<body>
+  <div class="splash-bg" aria-hidden="true"></div>
+  <canvas id="dragonCanvas" aria-hidden="true"></canvas>
+  <h1>全领域智能助手</h1>
+  <p>正在启动…</p>
+  <audio id="dragonRoar" src="../../../web/dragon-roar.wav?v=1" preload="auto" aria-hidden="true"></audio>
+  <script>
+  (() => {
+    const canvas = document.getElementById('dragonCanvas')
+    const ctx = canvas.getContext('2d')
+    const img = new Image()
+    const DURATION = 2900
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let W = 0, H = 0, dpr = 1, startAt = 0, raf = 0
+    let roarPlayed = false
+    const roar = document.getElementById('dragonRoar')
+    function playRoar() {
+      if (roarPlayed || !roar) return
+      roarPlayed = true
+      try {
+        roar.volume = 0.85
+        roar.currentTime = 0
+        const p = roar.play()
+        if (p && typeof p.catch === 'function') p.catch(() => {})
+      } catch { /* 自动播放被系统策略拦截时静默跳过 */ }
+    }
+    roar.addEventListener('canplay', playRoar, { once: true })
+    if (roar.readyState >= 2) playRoar()
+
+    function fit() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      W = window.innerWidth
+      H = window.innerHeight
+      canvas.width = Math.round(W * dpr)
+      canvas.height = Math.round(H * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    fit()
+    window.addEventListener('resize', fit)
+
+    function drawDragon(cx, cy, drawW, drawH, phase0, ampRatio) {
+      const startX = cx - drawW / 2
+      const startY = cy - drawH / 2
+      const step = 5
+      const srcSliceW = step + 0.7
+      const destSliceW = drawW * (srcSliceW / img.width) + 0.7
+      const amp = drawH * ampRatio
+      const k = (Math.PI * 2) / (drawW * 0.42)
+      for (let sx = 0; sx < img.width; sx += step) {
+        const dx = startX + drawW * (sx / img.width)
+        const u = dx - cx
+        const dy = amp ? Math.sin(k * u + phase0) * amp : 0
+        ctx.drawImage(img, sx, 0, srcSliceW, img.height, dx, startY + dy, destSliceW, drawH)
+      }
+    }
+
+    function drawStatic() {
+      const dw = Math.min(W * 0.96, H * 1.56)
+      ctx.clearRect(0, 0, W, H)
+      drawDragon(W / 2, H * 0.46, dw, dw / 3, 0, 0)
+    }
+
+    function frame(now) {
+      const t = Math.min(1, (now - startAt) / DURATION)
+      if (t >= 1) { ctx.clearRect(0, 0, W, H); return }
+      const dw = Math.min(W * 0.96, H * 1.56)
+      const scale = 0.94 + 0.06 * t
+      const drawW = dw * scale
+      const drawH = drawW / 3
+      const cx = -0.62 * dw + t * (W + 1.24 * dw)
+      const bob = Math.sin(now / 360) * H * 0.012
+      const cy = H * (0.51 - 0.09 * t) + bob
+      let alpha = 1
+      if (t < 0.08) alpha = t / 0.08
+      else if (t > 0.86) alpha = Math.max(0, (1 - t) / 0.14)
+
+      ctx.globalAlpha = alpha
+      ctx.clearRect(0, 0, W, H)
+      const phase0 = -4.8 * ((now - startAt) / 1000)
+      drawDragon(cx, cy, drawW, drawH, phase0, 0.045)
+      ctx.globalAlpha = 1
+      raf = requestAnimationFrame(frame)
+    }
+
+    img.onload = () => {
+      if (reduced) { drawStatic(); return }
+      startAt = performance.now()
+      raf = requestAnimationFrame(frame)
+    }
+    img.onerror = () => ctx.clearRect(0, 0, W, H)
+    window.addEventListener('beforeunload', () => cancelAnimationFrame(raf))
+    img.src = '../../../web/dragon-fly.png?v=4'
+  })()
+  </script>
+</body>
+</html>

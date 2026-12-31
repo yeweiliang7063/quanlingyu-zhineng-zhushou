@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全领域智能助手</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="desktopTitlebar" class="desktop-titlebar">
+  <div class="desktop-titlebar-title">全领域智能助手</div>
+  <div class="desktop-titlebar-actions">
+    <button id="refreshBtn" class="btn secondary titlebar-btn" type="button" title="刷新页面">🔄 刷新</button>
+    <button id="restartBtn" class="btn secondary titlebar-btn" type="button" title="重启后端服务">⚡ 重启</button>
+  </div>
+</div>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><img class="brand-taiji" src="/brand.png?v=2" alt=""><img class="brand-dragon" src="/dragon-ring.png?v=7" alt=""></span>
+      <div class="brand-text">
+        <div id="brandName" class="brand-name">全领域智能助手</div>
+        <div class="brand-sub">9 大领域专家 · 全域协同</div>
+      </div>
+    </div>
+    <div id="kbHint" class="side-workspace" title="当前工作区"></div>
+    <button id="newChat" class="btn primary block side-new-btn" type="button"><span class="new-plus" aria-hidden="true">＋</span><span>新会话</span></button>
+    <div class="side-nav" role="group" aria-label="功能入口">
+      <button id="openExperts" class="btn ghost block side-experts-btn" type="button" title="领域专家：选择内置一级大类专家或自定义领域专家，进入专家对话直接发布任务">
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
+        <span>领域专家</span>
+      </button>
+      <button id="openSchedules" class="btn ghost block side-schedule-btn" type="button" title="定时任务：到点自动在固定的 [定时] 会话里执行任务，结果保留可回看">
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span>定时任务</span><span id="scheduleBadge" class="side-badge hidden">0</span>
+      </button>
+      <button id="openAutomation" class="btn ghost block side-automation-btn" type="button" title="自动化任务：填写任务计划与操作规程，点击执行后立即运行且不再弹窗请求授权">
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8z"/></svg>
+        <span>自动化任务</span><span id="automationBadge" class="side-badge hidden">0</span>
+      </button>
+      <button id="openTools" class="btn ghost block side-tools-btn" type="button" title="自我进化：执行任务中遇到 BUG 或缺工具时自我修复与创建（谁创建的工具归谁）">
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9L12 3.5z"/></svg>
+        <span>自我进化</span><span id="toolsBadge" class="side-badge hidden">0</span>
+      </button>
+    </div>
+    <div class="side-sessions-wrap">
+      <div class="side-section-head">
+        <span>历史会话</span>
+        <span class="side-section-tools"><span id="sessionCountLabel" class="side-count-pill"></span><button id="toggleSessionSelect" class="side-mini-btn" type="button" title="多选会话进行批量删除">多选</button></span>
+      </div>
+      <div id="sessionSelectBar" class="session-select-bar hidden">
+        <button id="selectAllSessions" class="side-mini-btn" type="button">全选</button>
+        <span id="sessionSelectedCount" class="select-count">已选 0</span>
+        <button id="deleteSelectedSessions" class="side-mini-danger" type="button" disabled>删除</button>
+        <button id="cancelSessionSelect" class="side-mini-btn" type="button">取消</button>
+      </div>
+      <div id="sessionList" class="session-list"></div>
+    </div>
+    <div class="side-foot">
+      <button id="openMdEditor" class="btn ghost block hidden" type="button" title="打开内置 Markdown 阅读编辑器">Markdown 编辑器</button>
+      <button id="openSettings" class="btn ghost block" type="button">设置</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="bg-stage" aria-hidden="true"><div class="bg-dragon"></div><div class="bg-taiji"></div><div class="bg-scrim"></div></div>
+    <header id="chatHeader">
+      <div class="chat-header-main">
+        <button id="sessionSwitcherBtn" class="title session-main-btn" type="button" title="点击返回主会话">
+          <span id="assistantHeaderName">全领域智能助手</span>
+        </button>
+        <span id="expertHeaderBadge" class="header-expert-badge hidden">专家直聊</span>
+      </div>
+      <div class="chat-header-sub">
+        <button id="subDockToggle" class="sub-dock-title" type="button" title="点击展开 / 收起本会话调用的子领域详情" aria-expanded="false">
+          <span>本会话子领域</span>
+          <span id="subDockCount" class="sub-dock-count">0</span>
+          <span>个</span>
+          <span id="subDockArrow" class="sub-dock-arrow">▾</span>
+        </button>
+        <button id="mainPlanToggle" class="sub-dock-title" type="button" title="点击展开 / 收起计划与执行" aria-expanded="false">
+          <span>计划与执行</span>
+          <span id="mainPlanCount" class="sub-dock-count">0</span>
+          <span id="mainPlanArrow" class="sub-dock-arrow">▾</span>
+        </button>
+      </div>
+    </header>
+    <section id="subDock" class="sub-dock hidden" aria-label="本会话调用的子领域详情">
+      <div id="subDockBody" class="sub-dock-body hidden"></div>
+    </section>
+    <section id="mainPlan" class="main-plan hidden" aria-label="计划与执行"></section>
+    <section id="branchView" class="branch-view hidden" aria-label="子领域分会话"></section>
+    <section id="messages" class="messages"></section>
+    <div id="askDock" class="ask-dock"></div>
+    <footer id="composer">
+      <div class="composer-inner">
+        <div id="sessionUsage" class="session-usage hidden" role="status" aria-label="本会话模型累计用量"></div>
+        <div class="input-box" id="inputBox">
+          <div id="imgPreview" class="img-preview hidden"></div>
+          <textarea id="input" rows="2" placeholder="输入任务或问题，可粘贴或拖入文件（Enter 发送，Shift+Enter 换行）"></textarea>
+          <div class="composer-bar">
+            <button id="attachBtn" class="attach-btn" type="button" title="添加任意格式文件（也可以粘贴或拖入输入区）">＋ 附件</button>
+            <input id="imgInput" type="file" multiple hidden>
+            <div class="model-picker">
+              <button id="modelPickerBtn" class="model-picker-btn" type="button" title="切换模型与推理强度">
+                <span id="modelPickerLabel">—</span><span class="caret">⌄</span>
+              </button>
+              <div id="modelMenu" class="model-menu hidden"></div>
+            </div>
+            <div class="composer-btns">
+              <button id="send" class="btn primary" type="button">发送</button>
+              <button id="stop" class="btn danger hidden" type="button">停止</button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-tip">复杂任务自动拆派给对应领域专家 · 输入「压缩上下文」或「清理临时垃圾」可手动维护会话</div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div id="imgViewer" class="img-viewer hidden" role="dialog" aria-modal="true" aria-label="查看图片" tabindex="-1"><img alt="查看图片"></div>
+
+<div id="settingsMask" class="mask hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>设置</h2>
+      <button id="closeSettings" class="btn ghost small">关闭</button>
+    </div>
+    <div class="modal-body">
+      <fieldset>
+        <legend>工作区</legend>
+        <div class="kb-label">工作区路径</div>
+        <div class="kb-path-row">
+          <input id="cfgWorkspaceDir" type="text" placeholder="留空则使用默认（文档\全领域智能助手工作区）">
+          <button id="browseKbBtn" class="btn ghost small" type="button">浏览…</button>
+          <button id="defaultKbBtn" class="btn ghost small" type="button" title="清空路径，恢复默认工作区">默认</button>
+        </div>
+        <div class="tip">工作区下自动创建 <code>记录\</code>（<code>记录\&lt;会话标题&gt;.md</code>，会话自动归档）与 <code>输出\</code>（子领域交付文件放这里）；标题改动自动改名，删除会话一并删除对应记录。</div>
+        <div class="tip" id="kbResolvedTip"></div>
+        <div class="tip" id="kbCasesTip"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>知识库（选填）</legend>
+        <div class="kb-label">知识库目录路径</div>
+        <div class="kb-path-row">
+          <input id="cfgKnowledgeDir" type="text" placeholder="留空则不启用。粘贴或浏览选择本地资料文件夹，如 D:\中医岐黄知识库">
+          <button id="browseKnowledgeDirBtn" class="btn ghost small" type="button">浏览…</button>
+          <button id="clearKnowledgeDirBtn" class="btn ghost small" type="button" title="清空输入框停用知识库（点底部保存后生效）">清空</button>
+        </div>
+        <div class="tip" id="knowledgeStatusTip">未启用知识库。</div>
+        <div class="tip">填写后模型回答与工作前会先自动检索该目录资料，并常驻 knowledge_search 工具供按需深查与读全文；优先依据知识库原文作答并注明来源文件，未命中会如实说明。支持 .md/.markdown/.txt/.csv/.json/.yaml/.html 等文本资料，只读检索，绝不修改知识库内文件。修改后点底部「保存」生效。</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>权限</legend>
+        <label>执行权限
+          <select id="cfgPermission">
+            <option value="workspace">仅工作区（默认）</option>
+            <option value="full">全部权限（可读写工作区外任意位置）</option>
+          </select>
+        </label>
+        <div class="tip">默认只能读写工作区内的文件，终端工作目录、截图保存路径和启动程序目录也只能在工作区内。改成「全部权限」后不受工作区限制；任务执行中权限不够时会弹窗申请提权，可逐次或按会话允许。修改后点底部「保存」生效。</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>密钥与备份</legend>
+        <div id="secretsHealthTip" class="tip"></div>
+        <div class="grid-2">
+          <label>备份口令（至少 4 位）<input id="secretsBackupPass" type="password" autocomplete="new-password" placeholder="导出/导入密钥备份时使用"></label>
+          <div class="add-form-actions">
+            <button id="secretsExportBtn" type="button" class="btn ghost small">导出密钥备份</button>
+            <button id="secretsImportBtn" type="button" class="btn ghost small">导入密钥备份</button>
+            <input id="secretsImportFile" type="file" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+        <div class="tip">密钥用 Windows DPAPI 加密保存在 data\secrets.dat，只在运行时同步到进程环境变量，不写配置文件和系统环境变量。换电脑或重装后无法解密时显示提示，可导入口令备份或重新填写密钥。</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>程序文件保护</legend>
+        <div id="protectionTip" class="tip">正在读取保护状态…</div>
+        <div class="add-form-actions">
+          <button id="protectionRefreshBtn" type="button" class="btn ghost small">重新检测</button>
+          <button id="protectionRollbackBtn" type="button" class="btn ghost small">一键回滚程序文件</button>
+        </div>
+        <div class="tip">安装时自动建立程序文件哈希基线并备份到用户目录；每次启动校验，发现被改写、缺失或新增会自动从备份恢复，运行期间程序目录只读锁定。手动回滚后重启软件生效。</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>身份与执行规则（选填）</legend>
+        <label>工程执行规则
+          <textarea id="cfgEngineeringRules" class="profile-textarea" rows="3" maxlength="4000" placeholder="默认留空。例如：改代码前先看现有实现；终端统一用 PowerShell 7.7.1；交付前必须实际运行验证…"></textarea>
+        </label>
+        <label>用户身份
+          <textarea id="cfgUserIdentity" class="profile-textarea" rows="2" maxlength="4000" placeholder="默认留空。例如：怎么称呼你、你的职业/背景、说话与交付偏好…"></textarea>
+        </label>
+        <label>助手身份
+          <textarea id="cfgAssistantIdentity" class="profile-textarea" rows="2" maxlength="4000" placeholder="默认：全领域智能助手（也可补充角色定位、语气风格…）"></textarea>
+        </label>
+        <div class="tip">工程执行规则和用户身份留空则不注入；助手身份默认「全领域智能助手」，第一行作为顶部栏主会话名称（切换会话始终显示该名称，左侧品牌与窗口标题固定为全领域智能助手），并注入主助手与各子助手的系统提示。修改后点底部「保存」生效。</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>模型</legend>
+        <div class="tip">提供商的删除、设为当前与模型行的删除都会<strong>立即保存生效</strong>（重启不再出现）；密钥、地址等文字修改点底部「保存」后生效。</div>
+        <label id="activeProviderRow">当前使用的提供商
+          <select id="cfgActiveProvider"></select>
+        </label>
+        <div id="providerCards"></div>
+        <div id="addProviderForm" class="custom-provider-form hidden">
+          <div class="seg-tabs"><button type="button" class="seg-btn active">自定义模型 API</button></div>
+          <p class="tip">连接中转站、自部署服务或其他兼容 OpenAI / Anthropic / Gemini 协议的接口，需填写 API 地址、协议和模型。</p>
+          <div class="grid-2">
+            <label>Provider ID<input id="newProvId" type="text" placeholder="acme-gateway"></label>
+            <label>显示名称<input id="newProvName" type="text" placeholder="显示名称"></label>
+          </div>
+          <div class="tip provider-id-tip">以小写字母开头的标识，在请求中唯一标识该提供商，并用于派生凭据名。</div>
+          <div class="grid-2">
+            <label>API 协议
+              <select id="newProvProtocol">
+                <option value="openai">OpenAI Chat Completions</option>
+                <option value="openai-responses">OpenAI Responses</option>
+                <option value="anthropic">Anthropic Messages</option>
+                <option value="gemini">Gemini API</option>
+              </select>
+            </label>
+            <label>API 地址<input id="newProvUrl" type="text" placeholder="https://gateway.example/v1"></label>
+          </div>
+          <label>API 密钥<input id="newProvKey" type="password" autocomplete="off" placeholder="输入密钥，创建后加密写入 data\secrets.dat，不写配置和系统环境变量"></label>
+          <div class="model-section">
+            <div class="model-sec-head">
+              <span class="model-sec-title">模型</span>
+              <button id="newProvFetchBtn" type="button" class="btn small">获取可用模型</button>
+            </div>
+            <div id="newProvFetchTip" class="tip fetch-tip"></div>
+            <div id="newProvFetchPanel" class="fetch-panel hidden"></div>
+            <div id="newProvModels" class="models-list"></div>
+            <button id="newProvAddModel" type="button" class="btn ghost small add-model-btn">＋ 添加模型</button>
+          </div>
+          <div class="add-form-actions">
+            <button id="cancelAddProvider" class="btn ghost" type="button">取消</button>
+            <button id="confirmAddProvider" class="btn dark" type="button">创建提供商</button>
+          </div>
+        </div>
+        <button id="addProviderBtn" class="btn ghost add-provider" type="button">＋ 添加自定义模型</button>
+        <label>服务端口（改后重启生效）<input id="cfgPort" type="number" min="1" max="65535"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>子助手模型</legend>
+        <div class="tip">9 个内置一级大类专家各是一个独立子助手（通用办公含 6 个二级领域、工程与技术含编程开发与工程制造，外加 7 个学科/领域大类），可分别指定模型；未内置领域由动态专项专员承接（跟随主模型）。<strong>不设置即跟随主模型</strong>。修改后点底部「保存」生效。</div>
+        <div id="subModelList" class="sub-model-list"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>上下文压缩</legend>
+        <label class="ui-check"><input id="cfgAutoCompact" type="checkbox" checked> 自动压缩上下文（默认开启）</label>
+        <label>压缩触发阈值
+          <span class="range-row">
+            <input id="cfgCompactPercent" type="range" min="50" max="95" step="5" value="80">
+            <span id="cfgCompactPercentVal" class="range-val">80%</span>
+          </span>
+        </label>
+        <div class="tip" style="margin-top:-6px">上下文估算达到模型上下文窗口的该比例时自动触发：先让模型总结当前目标、已完成事项、交付文件与未完成步骤，再把摘要和工作进程记录注入后续对话继续任务；完整历史仍保留在会话记录里。可调范围 50%～95%，修改后点底部「保存」生效。</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>外观</legend>
+        <label>主题透明度
+          <span class="range-row">
+            <input id="uiThemeTransparency" type="range" min="0" max="80" step="5" value="25">
+            <span id="uiThemePercent" class="range-val">25%</span>
+          </span>
+        </label>
+        <div class="tip" style="margin-top:-6px">0% 不透明，越大越透出星空与旋转阴阳鱼；拖动立即生效并自动保存</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>工作步骤与用量</legend>
+        <div class="tip">以下展示选项修改后<strong>立即生效</strong>，不用点底部「保存」。</div>
+        <label class="ui-check"><input id="uiShowUsage" type="checkbox"> 显示模型性能用量（每条回答性能条与本会话累计用量条：总用量/输入/输出/缓存命中/用时）</label>
+        <label>工作步骤展示
+          <select id="uiStepDetail">
+            <option value="detailed">详细（显示思考、工具参数与返回结果）</option>
+            <option value="simple">简洁（只显示步骤摘要）</option>
+          </select>
+        </label>
+        <label>收起后显示的回复
+          <select id="uiReplyKeep">
+            <option value="all">全部回复</option>
+            <option value="final">仅最后一段回复</option>
+          </select>
+        </label>
+        <div class="tip" style="margin-top:-6px">工作步骤收起后，保留哪些助手回复</div>
+      </fieldset>
+    </div>
+    <div class="modal-foot">
+      <span id="settingsMsg" class="tip"></span>
+      <button id="saveSettings" class="btn primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="scheduleMask" class="mask hidden">
+  <div class="modal schedule-modal" role="dialog" aria-modal="true" aria-label="定时任务">
+    <div class="modal-head">
+      <h2>定时任务</h2>
+      <button id="closeSchedules" class="btn ghost small" type="button">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="schedule-top">
+        <button id="newScheduleBtn" class="btn primary small" type="button">＋ 新建定时任务</button>
+        <span class="tip">到点自动在固定的「[定时] 任务名称」会话里执行任务内容，结果保留可回看；无人值守运行时无法弹窗提问，工作区外操作默认拒绝。</span>
+      </div>
+      <div id="scheduleEditor" class="schedule-editor hidden">
+        <label>任务名称
+          <input id="schTitle" type="text" maxlength="80" placeholder="例如：每日行业资讯汇总">
+        </label>
+        <label>任务内容
+          <textarea id="schPrompt" class="profile-textarea" rows="4" maxlength="20000" placeholder="到点后发给助手的具体指令，例如：汇总今天的行业新闻并写入 输出\日报.md"></textarea>
+        </label>
+        <div class="grid-2">
+          <label>调度方式
+            <select id="schType">
+              <option value="daily">每天</option>
+              <option value="weekly">每周</option>
+              <option value="interval">按间隔（分钟）</option>
+              <option value="once">指定时间一次</option>
+            </select>
+          </label>
+          <label id="schWeekdayRow" class="hidden">星期
+            <select id="schWeekday">
+              <option value="1">周一</option>
+              <option value="2">周二</option>
+              <option value="3">周三</option>
+              <option value="4">周四</option>
+              <option value="5">周五</option>
+              <option value="6">周六</option>
+              <option value="0">周日</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label id="schTimeRow">执行时间（时:分）<input id="schTime" type="time" value="09:00"></label>
+          <label id="schAtRow" class="hidden">执行时间（一次）<input id="schAt" type="datetime-local"></label>
+          <label id="schMinutesRow" class="hidden">间隔分钟数<input id="schMinutes" type="number" min="1" max="525600" step="1" value="60"></label>
+        </div>
+        <label class="chk"><input id="schEnabled" type="checkbox" checked> 保存后启用</label>
+        <div class="add-form-actions">
+          <button id="schCancelBtn" class="btn ghost" type="button">取消</button>
+          <button id="schSaveBtn" class="btn primary" type="button">保存</button>
+        </div>
+      </div>
+      <div id="scheduleList" class="schedule-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="automationMask" class="mask hidden">
+  <div class="modal schedule-modal automation-modal" role="dialog" aria-modal="true" aria-label="自动化任务">
+    <div class="modal-head">
+      <h2>自动化任务</h2>
+      <button id="closeAutomation" class="btn ghost small" type="button">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="automation-warning" role="alert">
+        <strong>安全提醒：</strong>开启自动化执行后，任务运行期间不再弹窗请求授权，助手可直接读写工作区外文件、执行终端命令、控制电脑（含任意软件的键鼠与剪贴板操作）并启动本机软件；任务不会因失败自动停止，只有点「停止」或任务完成才结束。只填写并执行你信任的任务；密钥读取、修改程序自身文件、系统级破坏命令等硬底线仍会被拒绝。
+      </div>
+      <div class="schedule-top">
+        <button id="newAutomationBtn" class="btn primary small" type="button">＋ 新建自动化任务</button>
+        <span class="tip">任务计划写目标与步骤，操作规程写清允许使用的软件/目录、禁止事项与验收标准；点击执行后在新建的「[自动化] 任务名」会话里立即运行。</span>
+      </div>
+      <div id="automationEditor" class="schedule-editor hidden">
+        <label>任务名称
+          <input id="autoTitle" type="text" maxlength="80" placeholder="例如：整理桌面截图并归档">
+        </label>
+        <label>任务计划
+          <textarea id="autoPlan" class="profile-textarea" rows="4" maxlength="20000" placeholder="要完成什么、分几步、产出放在哪里。例如：1. 查看桌面截图文件夹；2. 按日期重命名并移动到 输出\整理；3. 生成清单.csv"></textarea>
+        </label>
+        <label>操作规程
+          <textarea id="autoRules" class="profile-textarea" rows="4" maxlength="20000" placeholder="执行时必须遵守的操作规程与边界，例如：只处理 D:\截图 下的文件；不删除原图；软件界面操作前先截图确认；每一步记录结果。"></textarea>
+        </label>
+        <label>交付与验收要求（可选）
+          <textarea id="autoAcceptance" class="profile-textarea" rows="2" maxlength="5000" placeholder="例如：输出 输出\清单.csv，列出处理数量与失败项；完成后核对文件数量一致。"></textarea>
+        </label>
+        <div class="add-form-actions">
+          <button id="autoCancelBtn" class="btn ghost" type="button">取消</button>
+          <button id="autoSaveBtn" class="btn dark" type="button">保存任务</button>
+          <button id="autoRunBtn" class="btn primary" type="button">执行</button>
+        </div>
+      </div>
+      <div id="automationList" class="schedule-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toolsMask" class="mask hidden">
+  <div class="modal tools-modal" role="dialog" aria-modal="true" aria-label="自我进化">
+    <div class="modal-head">
+      <h2>自我进化 · BUG 自我修复与工具创建</h2>
+      <button id="closeTools" class="btn ghost small" type="button">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="schedule-top">
+        <button id="refreshToolsBtn" class="btn ghost small" type="button">刷新</button>
+        <span class="tip">执行任务中遇到 BUG 或缺工具时，助手会自动登记 BUG、定位根因、修复并跑验证，或用 tool_manager 先扫本地 / 搜开源后创建自定义工具。自定义工具<strong>谁创建归谁</strong>：主助手创建的归主助手，某领域专家创建的归该领域专属（同名可共存、互不覆盖），历史无归属工具为公共共享。</span>
+      </div>
+      <div class="tools-section-title">已创建的自定义工具</div>
+      <div id="toolsList" class="tools-list"></div>
+      <div class="tools-section-head">
+        <span class="tools-section-title">BUG 修复记录</span>
+        <button id="clearBugRecordsBtn" class="btn ghost small hidden" type="button" title="清空全部 BUG 修复记录（只删历史记录，不回滚代码和工具）">清空记录</button>
+      </div>
+      <div id="bugsList" class="tools-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="expertsMask" class="mask hidden">
+  <div class="modal experts-modal" role="dialog" aria-modal="true" aria-label="领域专家">
+    <div class="modal-head">
+      <h2>领域专家 · 选择专家直接对话</h2>
+      <button id="closeExperts" class="btn ghost small" type="button">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="schedule-top">
+        <input id="expertFilterInput" class="expert-filter-input" type="search" placeholder="筛选专家、二级领域或工具（如 中医学、编程、合同、海报…）" />
+        <span class="tip">点任一专家卡片的「进入专家对话」即可直接与该领域专员多轮对话、发布任务；空白专家对话不会落盘，发出第一条消息才建会话。</span>
+      </div>
+      <div id="expertsGrid" class="expert-grid"></div>
+      <div class="tools-section-title">动态专项专家（未内置领域，或直接按场景命名）</div>
+      <div class="expert-custom-row">
+        <input id="customExpertInput" type="text" maxlength="32" placeholder="输入领域名称，如 汽车维修、咖啡烘焙、跨境电商物流…" />
+        <button id="startCustomExpertBtn" class="btn primary" type="button">与该专家对话</button>
+      </div>
+      <div class="tip">动态专项专家拥有完整专属技能预设、通用工具、共享 Office/日历工具与自适应加载，也能创建属于自己的领域工具（谁创建归谁）。</div>
+    </div>
+  </div>
+</div>
+
+<div id="permMask" class="mask hidden">
+  <div class="modal perm-modal" role="dialog" aria-modal="true" aria-label="权限不足，申请提权">
+    <div class="modal-head">
+      <h2 id="permTitle">权限不足，申请提权</h2>
+    </div>
+    <div class="modal-body">
+      <div id="permText" class="perm-text"></div>
+      <div id="permTip" class="tip">当前权限仅限工作区。允许后本次操作可继续；选择「本会话全部允许」会在本会话剩余时间改为全部权限（不改全局设置），之后可在「设置 → 权限」改回仅工作区。</div>
+    </div>
+    <div class="modal-foot perm-foot">
+      <button id="permDeny" class="btn ghost" type="button">拒绝</button>
+      <button id="permOnce" class="btn dark" type="button">允许本次</button>
+      <button id="permSession" class="btn primary" type="button">本会话全部允许</button>
+    </div>
+  </div>
+</div>
+
+<div id="kbBrowseMask" class="mask kb-browse-mask hidden">
+  <div class="modal kb-browse-modal" role="dialog" aria-modal="true" aria-label="选择工作区目录">
+    <div class="modal-head">
+      <h2 id="kbBrowseTitle">浏览本地目录（选择工作区）</h2>
+      <button id="closeKbBrowse" class="btn ghost small" type="button">关闭</button>
+    </div>
+    <div class="modal-body kb-browse-body">
+      <div class="kb-nav-bar">
+        <button id="kbUpBtn" class="btn ghost small" type="button">↑ 上级目录</button>
+        <button id="kbHomeBtn" class="btn ghost small" type="button">用户主目录</button>
+        <button id="kbDefaultDirBtn" class="btn ghost small" type="button">默认工作区</button>
+      </div>
+      <div class="kb-jump-row">
+        <input id="kbBrowsePathInput" type="text" placeholder="输入或粘贴文件夹路径后回车跳转">
+        <button id="kbBrowseGoBtn" class="btn ghost small" type="button">跳转</button>
+      </div>
+      <div id="kbDrivesRow" class="kb-drives-row hidden"></div>
+      <div id="kbDirList" class="kb-dir-list"></div>
+      <div id="kbBrowseTip" class="tip"></div>
+      <div class="kb-mkdir-row">
+        <input id="kbNewFolderName" type="text" placeholder="在当前目录下新建文件夹（名称）">
+        <button id="kbMkdirBtn" class="btn ghost small" type="button">新建文件夹</button>
+      </div>
+    </div>
+    <div class="modal-foot kb-browse-foot">
+      <div class="kb-cur-wrap">
+        <div id="kbBrowseFootTip" class="tip">当前目录（将设为工作区，无目录时自动创建 记录\ 与 输出\）：</div>
+        <div id="kbBrowseCurrent" class="kb-cur-path"></div>
+      </div>
+      <div class="kb-foot-btns">
+        <button id="kbBrowseCancel" class="btn ghost small" type="button">取消</button>
+        <button id="kbBrowsePick" class="btn ghost small" type="button">填入路径（稍后保存）</button>
+        <button id="kbBrowseApply" class="btn primary small" type="button">使用此目录并立即保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

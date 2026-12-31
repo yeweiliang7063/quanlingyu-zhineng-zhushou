@@ -1,0 +1,15 @@
+{
+  "name": "quanlingyu-zhineng-zhushou",
+  "version": "1.0.2",
+  "private": true,
+  "type": "module",
+  "description": "全领域智能助手：主从模式全领域工作助手（纯 Node 后端 + 浏览器前端 + Electron 桌面壳）",
+  "scripts": {
+    "start": "node server.mjs",
+    "shell": "node scripts/build-shell.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "id": "tech",
+  "name": "工程与技术",
+  "order": 2,
+  "brief": "一级大类（工程与技术），下辖编程开发、软件工程、软件开发、工程制造等二级领域；内置 10 个专属工具（项目结构画像 code_project_map、代码内容搜索 code_search、单文件精确块编辑 code_edit_file、跨文件批量替换 code_batch_replace、多语言语法检查、符号扫描、diff 补丁应用，以及材料算量、电力负荷计算、工程量清单计价），可承接软件开发、计算机、AI 工程、机械、电气、土木等技术任务。",
+  "skillName": "工程与技术专属技能",
+  "skillDesc": "工程与技术大类实战技能：覆盖编程开发与工程制造代码/算量/计价专属工具，以及电气、机械、材料、土木、能源、通信等工程技术方案设计与计算交付流程。",
+  "subFields": [
+    "编程开发",
+    "软件工程",
+    "工程制造",
+    "机械与材料工程",
+    "电气与电子工程",
+    "土木与建筑工程"
+  ],
+  "keywords": [
+    "工程与技术",
+    "编程",
+    "软件",
+    "计算机",
+    "机械",
+    "电气",
+    "电子",
+    "制造",
+    "材料",
+    "土木",
+    "建筑",
+    "能源"
+  ],
+  "aliases": [
+    "编程开发",
+    "工程制造",
+    "编程",
+    "代码",
+    "软件开发",
+    "软件工程",
+    "程序开发",
+    "工程师制造",
+    "工程技术",
+    "计算机",
+    "开发",
+    "程序员",
+    "写代码",
+    "技术开发",
+    "制造",
+    "生产管理",
+    "施工"
+  ],
+  "tools": [
+    {
+      "name": "code_syntax_check",
+      "description": "多语言代码语法体检（只检查不执行）：JS/MJS/CJS 用 Node --check、JSON 用解析器校验、PS1/PSM1/PSD1 用随包 pwsh 语法树解析（不执行脚本）、PY 在本机有非商店 Python 时做 ast.parse、TS 在工作区本地装有 typescript 时用 tsc --noEmit，输出逐文件通过或带行号的语法错误",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "description": "工作区内待检查文件相对路径数组（支持 .js/.mjs/.cjs/.json/.ps1/.psm1/.psd1/.py/.ts）",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "paths"
+        ]
+      }
+    },
+    {
+      "name": "code_symbol_scan",
+      "description": "代码符号索引：扫描工作区指定目录或文件的函数/类/导出定义，可按关键字过滤并返回文件与行号",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "工作区内相对路径，默认当前目录"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "可选符号名过滤关键字"
+          },
+          "maxResults": {
+            "type": "number",
+            "description": "最多返回条数，默认 100"
+          }
+        }
+      }
+    },
+    {
+      "name": "code_diff_apply",
+      "description": "解析 unified diff 补丁并安全应用到工作区文件：默认 dryRun=true 只预检上下文匹配不改文件，dryRun=false 时按文件原子写入（单文件任一 hunk 不匹配则该文件不改）。支持新建文件（--- /dev/null）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "patch": {
+            "type": "string",
+            "description": "标准 unified diff 文本"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "是否仅预检不写入（默认 true）"
+          }
+        },
+        "required": [
+          "patch"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "engineering_material_calc",
+      "description": "工程材料量估算：按直径长度根数算钢筋理论重量、按长宽高与损耗率算混凝土采购方量",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "steelBars": {
+            "type": "array",
+            "description": "钢筋数组 [{ diameterMm, lengthM, count }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "concrete": {
+            "type": "array",
+            "description": "混凝土构件数组 [{ lengthM, widthM, heightM, wasteRate(小数如0.03) }]",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "engineering_power_calc",
+      "description": "电气负荷电流估算：按功率、电压、功率因数与相制计算三相/单相运行电流及安全系数选型参考电流",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "powerKw": {
+            "type": "number",
+            "description": "有功功率 kW"
+          },
+          "voltageV": {
+            "type": "number",
+            "description": "电压 V，三相默认 380"
+          },
+          "powerFactor": {
+            "type": "number",
+            "description": "功率因数，默认 0.85"
+          },
+          "phase": {
+            "type": "number",
+            "description": "相制 3（默认）或 1"
+          },
+          "safetyFactor": {
+            "type": "number",
+            "description": "安全系数，默认 1.25"
+          }
+        },
+        "required": [
+          "powerKw"
+        ]
+      }
+    },
+    {
+      "name": "engineering_boq_sheet",
+      "description": "生成工程量清单计价表 Excel：自动算各项合价、分部分项合计、税金与含税总造价。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "输出 .xlsx 路径"
+          },
+          "project": {
+            "type": "string",
+            "description": "工程项目名称"
+          },
+          "taxRatePct": {
+            "type": "number",
+            "description": "税率百分数（默认 9）"
+          },
+          "items": {
+            "type": "array",
+            "description": "清单项数组：[{code,name,unit,quantity,unitPrice,note}]"
+          }
+        },
+        "required": [
+          "path",
+          "project",
+          "items"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "code_project_map",
+      "description": "软件项目结构与代码技术栈画像：扫描指定目录生成跳过依赖目录（node_modules/dist等）的干净目录树，解析 package.json scripts与依赖、requirements/pyproject/go.mod/Cargo.toml/.NET工程清单，并列出候选入口与测试文件位置。接手陌生代码库或开工前摸底先用它。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "工作区内项目目录相对路径，默认 '.'" },
+          "maxDepth": { "type": "number", "minimum": 1, "maximum": 6, "description": "目录树最大深度，默认 3" },
+          "maxEntries": { "type": "number", "minimum": 20, "maximum": 800, "description": "目录树最大条目数，默认 200" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "code_search",
+      "description": "软件开发代码内容全文搜索（查找函数调用处、字符串引用、报错位置、TODO 等）：支持正则或字面量模式、忽略大小写、上下文行与扩展名过滤，自动跳过 node_modules/dist 等依赖目录、二进制与超大文件以及密钥文件，按 文件:行号:内容 格式返回命中。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": { "type": "string", "description": "搜索内容：正则表达式（默认）或普通文本（regex:false 时）" },
+          "path": { "type": "string", "description": "工作区内搜索目录或单文件相对路径，默认 '.'" },
+          "regex": { "type": "boolean", "description": "是否把 pattern 当正则解析，默认 true；传 false 按纯文本字面量搜索" },
+          "ignoreCase": { "type": "boolean", "description": "是否忽略大小写，默认 false" },
+          "exts": { "type": "array", "items": { "type": "string" }, "description": "限定扩展名数组，如 ['.js','.ts']；不传则搜全部文本文件" },
+          "contextLines": { "type": "number", "minimum": 0, "maximum": 5, "description": "每处命中附带的前后上下文行数，默认 0" },
+          "maxResults": { "type": "number", "minimum": 10, "maximum": 500, "description": "最多返回的匹配处数，默认 80" }
+        },
+        "required": ["pattern"]
+      }
+    },
+    {
+      "name": "code_edit_file",
+      "description": "软件开发代码精确块替换编辑：对单个文件按 oldText/newText 做多段精确字符串替换（整组原子生效，任一段找不到或匹配多处未开 replaceAll 时整文件一字不改），自动匹配原文件 CRLF/LF 换行与 BOM，支持 dryRun 预检。比 write_file 整文件重写更安全，比手算行号的 diff 补丁更稳。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "要编辑的工作区内文件相对路径" },
+          "edits": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "oldText": { "type": "string", "description": "要被替换的原文精确片段（含足够上下文行以保证唯一）" },
+                "newText": { "type": "string", "description": "替换后的新文本" },
+                "replaceAll": { "type": "boolean", "description": "是否替换所有匹配处，默认 false（false 时匹配多于 1 处会整批取消）" }
+              },
+              "required": ["oldText", "newText"]
+            },
+            "description": "按顺序依次应用的替换段列表"
+          },
+          "dryRun": { "type": "boolean", "description": "true 时只做预检返回替换摘要、不写文件；默认 false 直接原子写入" }
+        },
+        "required": ["path", "edits"]
+      },
+      "writes": true
+    },
+    {
+      "name": "code_batch_replace",
+      "description": "跨文件批量精确替换（适合批量改函数名、接口路径、常量名、配置键值）：默认按字面量匹配（replacement 中的 $ 不会被特殊解释；regex:true 时按多行正则并支持 $1 分组引用），支持目录/扩展名过滤、忽略大小写，自动跳过依赖目录、二进制与密钥文件并保留原文件 CRLF/BOM。默认 dryRun:true 只列出将改动的文件与处数预览，确认后传 dryRun:false 原子批量写入。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": { "type": "string", "description": "要查找的文本（默认字面量；regex:true 时为正则，不可匹配空字符串）" },
+          "replacement": { "type": "string", "description": "替换后的文本（删除原内容时传空字符串）" },
+          "path": { "type": "string", "description": "工作区内目录或单文件相对路径，默认 '.'" },
+          "regex": { "type": "boolean", "description": "是否按正则匹配，默认 false（按纯文本字面量替换更安全）" },
+          "ignoreCase": { "type": "boolean", "description": "是否忽略大小写，默认 false" },
+          "exts": { "type": "array", "items": { "type": "string" }, "description": "限定扩展名数组如 ['.js','.json']，不传则处理所有非二进制文本文件" },
+          "maxFiles": { "type": "number", "minimum": 1, "maximum": 300, "description": "单批最多修改文件数上限，默认 100（防止大范围误伤）" },
+          "dryRun": { "type": "boolean", "description": "true（默认）只预检返回文件清单不写盘；确认后传 false 批量原子写入" }
+        },
+        "required": ["pattern", "replacement"]
+      },
+      "writes": true
+    }
+  ]
+}

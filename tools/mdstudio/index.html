@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MD Studio</title>
+<style>
+:root{
+  --bg:#fff; --bg2:#f7f8fa; --bg3:#eceef2; --fg:#1f2329; --fg2:#6b7280; --line:#e3e6eb;
+  --accent:#2f6fed; --accent-weak:#e9f0ff; --code:#f4f5f7; --mark:#fff2a8; --sel:#d8e4ff;
+  --lh:25px;
+}
+[data-theme="dark"]{
+  --bg:#1a1c20; --bg2:#212429; --bg3:#2b2f36; --fg:#e5e7eb; --fg2:#949aa3; --line:#32363d;
+  --accent:#6b95ff; --accent-weak:#25314a; --code:#23272d; --mark:#5d5310; --sel:#2c3c5e;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:14px;color:var(--fg);background:var(--bg);overflow:hidden}
+#app{display:grid;grid-template-rows:46px 1fr 26px;height:100vh}
+button{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;padding:4px 9px}
+button:hover{background:var(--bg3)}
+button.primary{background:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;outline:none}
+input:focus{border-color:var(--accent)}
+
+#topbar{display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--accent);flex:none}
+.fileinfo{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}
+#fileName{font-weight:600;white-space:nowrap}
+#filePath{color:var(--fg2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar .actions{display:flex;align-items:center;gap:6px;flex:none}
+.seg{display:flex;background:var(--bg3);border-radius:7px;padding:2px}
+.seg button{border-radius:5px;padding:3px 10px;font-size:13px;color:var(--fg2)}
+.seg button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+#status{font-size:12px;color:var(--fg2);min-width:56px;text-align:right}
+#fgWrap{position:relative;flex:none}
+#btnFgColor{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg3);font-weight:700;position:relative;line-height:1}
+#btnFgColor::after{content:"";position:absolute;left:5px;right:5px;bottom:3px;height:3px;border-radius:2px;background:var(--fg)}
+#fgPalette{display:none;position:absolute;right:0;top:32px;z-index:60;width:200px;padding:9px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#fgPalette.open{display:block}
+#fgPalette .fg-tip{font-size:11px;color:var(--fg2);margin-bottom:6px}
+#fgPalette .fg-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+#fgPalette .fg-grid button{width:24px;height:24px;border-radius:5px;border:1px solid var(--line);padding:0}
+#fgPalette .fg-row{display:flex;gap:6px;margin-top:6px}
+#fgPalette .fg-row input{flex:1;min-width:0;font-size:12px;padding:3px 6px}
+#fgPalette .fg-row button{font-size:12px;padding:3px 8px;background:var(--bg3)}
+#fgPalette #fgReset{flex:1}
+
+main{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:0}
+#sidebar{display:flex;flex-direction:column;min-height:0;background:var(--bg2);border-right:1px solid var(--line)}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;flex:none}
+.tabs button{flex:1;font-size:13px;color:var(--fg2);border-radius:6px 6px 0 0;padding:6px 0}
+.tabs button.on{color:var(--fg);background:var(--bg);box-shadow:inset 0 -2px 0 var(--accent)}
+.pane{display:none;flex:1;min-height:0;overflow:auto;padding:8px}
+.pane.on{display:block}
+#paneFiles{display:none;flex-direction:column;overflow:hidden}
+#paneFiles.on{display:flex}
+.rootbar{display:flex;gap:6px;flex:none;margin-bottom:6px}
+.rootbar input{flex:1;min-width:0;font-size:12px}
+.rootbar button{font-size:12px;padding:4px 8px;background:var(--bg3)}
+.drives{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;flex:none}
+.drives button{font-size:11px;padding:2px 7px;background:var(--bg3);color:var(--fg2)}
+.sect{font-size:11px;color:var(--fg2);padding:6px 4px 4px;letter-spacing:.5px;flex:none}
+#recentBox{flex:none;max-height:32%;overflow:auto;margin-bottom:4px}
+#tree{flex:1;overflow:auto;min-height:0}
+.node{display:flex;align-items:center;gap:5px;padding:3px 5px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;font-size:13px}
+.node:hover{background:var(--bg3)}
+.node.active{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.node .ico{width:12px;flex:none;color:var(--fg2);font-size:11px;text-align:center;transition:transform .12s}
+.node.dir.open .ico{transform:rotate(90deg)}
+.node .nm{overflow:hidden;text-overflow:ellipsis}
+.children{padding-left:13px;border-left:1px solid var(--line);margin-left:6px}
+.recent-item{display:block;width:100%;text-align:left;padding:4px 6px;border-radius:5px;font-size:12px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-item:hover{background:var(--bg3);color:var(--fg)}
+.hint{color:var(--fg2);font-size:12px;padding:8px 6px;line-height:1.7}
+
+#workspace{display:flex;flex-direction:column;min-height:0;min-width:0}
+#toolbar{display:flex;align-items:center;gap:2px;padding:4px 8px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+#toolbar button{padding:4px 8px;font-size:13px;color:var(--fg2);white-space:nowrap}
+#toolbar button:hover{background:var(--bg3);color:var(--fg)}
+#toolbar .sep{width:1px;height:16px;background:var(--line);margin:0 4px;flex:none}
+#panes{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+body[data-view="edit"] #panes{grid-template-columns:1fr}
+body[data-view="edit"] #previewWrap{display:none}
+body[data-view="preview"] #panes{grid-template-columns:1fr}
+#editorWrap{min-width:0;min-height:0;overflow:hidden;border-right:1px solid var(--line)}
+body[data-view="preview"] #editorWrap{display:none;border-right:0}
+#editor{
+  width:100%;height:100%;resize:none;border:0;outline:none;
+  padding:16px 22px 40vh;background:var(--bg);color:var(--fg);
+  font-family:"Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+  font-size:14px;line-height:var(--lh);tab-size:2;
+}
+#previewWrap{overflow:auto;min-width:0;min-height:0;background:var(--bg)}
+#preview{padding:16px 28px 50vh;min-height:100%}
+
+.md{font-size:15px;line-height:1.75;word-wrap:break-word}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:1.3em 0 .55em;line-height:1.35;font-weight:650}
+.md h1{font-size:1.65em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+.md h2{font-size:1.35em;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+.md h3{font-size:1.16em}
+.md h4{font-size:1.03em}
+.md p{margin:.7em 0}
+.md ul,.md ol{margin:.55em 0;padding-left:1.6em}
+.md li{margin:.2em 0}
+.md li.task{list-style:none;margin-left:-1.2em}
+.md li.task input{margin-right:6px;vertical-align:middle}
+.md blockquote{margin:.85em 0;padding:.15em 1em;border-left:3px solid var(--accent);background:var(--bg2);color:var(--fg2);border-radius:0 6px 6px 0}
+.md blockquote p{margin:.35em 0}
+.md code{font-family:"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--code);padding:.14em .4em;border-radius:4px}
+.md pre{margin:.85em 0;padding:11px 14px;background:var(--code);border-radius:8px;overflow:auto;border:1px solid var(--line)}
+.md pre code{background:none;padding:0;font-size:.86em;line-height:1.6}
+.md hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+.md table{border-collapse:collapse;margin:.8em 0;font-size:.94em;display:block;overflow:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:6px 12px}
+.md th{background:var(--bg2);font-weight:600}
+.md img{max-width:100%;border-radius:6px;margin:.4em 0}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.md mark{background:var(--mark);color:inherit}
+.md .empty{color:var(--fg2);font-size:13px}
+.listwrap ul,.listwrap ol{margin:.55em 0}
+
+.outline .oi{display:block;width:100%;text-align:left;padding:3px 6px;border-radius:5px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.outline .oi:hover{background:var(--bg3);color:var(--accent)}
+.searchbar{display:flex;gap:6px;margin-bottom:6px}
+.searchbar input{flex:1;min-width:0;font-size:13px}
+.searchbar button{background:var(--bg3);font-size:13px;padding:4px 10px}
+.chk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--fg2);margin:0 0 8px 2px;cursor:pointer}
+.results{font-size:12px}
+.res-item{display:block;width:100%;text-align:left;padding:6px;border-radius:6px;margin-bottom:2px}
+.res-item:hover{background:var(--bg3)}
+.res-rel{color:var(--accent);font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-line{color:var(--fg2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Consolas,monospace}
+.res-meta{color:var(--fg2);margin:6px 4px;font-size:11px}
+#nameSearchBox{margin-bottom:4px}
+#nameSearchResults{max-height:32vh;overflow:auto}
+mark{background:var(--mark);color:inherit}
+
+#statusbar{display:flex;align-items:center;gap:14px;padding:0 12px;font-size:11.5px;color:var(--fg2);background:var(--bg2);border-top:1px solid var(--line)}
+#statusbar .right{margin-left:auto}
+#statDirty.dirty{color:#e8833a;font-weight:600}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#2b2f36;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;z-index:50}
+#toast.on{opacity:1}
+#dialogMask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+#dialogMask.open{display:flex}
+#dialogBox{width:min(560px,100%);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#dialogBox h3{margin:0 0 6px;font-size:15px}
+#dialogBox .tip{font-size:12px;color:var(--fg2);line-height:1.6;margin-bottom:10px}
+#dialogInput{width:100%}
+#dialogError{color:#e8833a;font-size:12px;min-height:18px;margin-top:6px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.dialog-actions button{background:var(--bg3);padding:6px 14px}
+.dialog-actions button.primary{background:var(--accent)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:6px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+::selection{background:var(--sel)}
+
+/* 打印：固定 A4、只印渲染结果、白底黑字简体中文 */
+@page{size:A4 portrait;margin:18mm 16mm}
+@media print{
+  :root,body[data-theme]{
+    --bg:#fff!important;--bg2:#f5f5f5!important;--bg3:#ececec!important;--fg:#000;--fg2:#444!important;--line:#bbb!important;
+    --accent:#000!important;--accent-weak:#eee!important;--code:#f3f4f6!important;--mark:#fde68a!important;--sel:#dbeafe!important;
+  }
+  html,body{height:auto;overflow:visible;background:#fff}
+  body{font-family:"Microsoft YaHei","微软雅黑","SimSun","宋体",sans-serif;font-size:11pt}
+  #app{display:block;height:auto}
+  #topbar,#sidebar,#toolbar,#statusbar,#editorWrap,#toast{display:none!important}
+  main,#workspace,#panes{display:block}
+  #previewWrap{display:block!important;overflow:visible;height:auto}
+  #preview{padding:0;min-height:0}
+  .md{font-family:"Microsoft YaHei","微软雅黑","SimSun","宋体",sans-serif;font-size:11pt;line-height:1.75;color:var(--fg)}
+  .md h1,.md h2,.md h3,.md h4,.md h5,.md h6{page-break-after:avoid;break-after:avoid}
+  .md h1,.md h2{border-bottom-color:#999}
+  .md pre{white-space:pre-wrap;word-break:break-all;overflow:visible;page-break-inside:avoid;break-inside:avoid}
+  .md pre code{font-family:Consolas,"Microsoft YaHei",monospace;font-size:9.5pt}
+  .md table{display:table;width:100%;overflow:visible;page-break-inside:avoid;break-inside:avoid;font-size:10pt}
+  .tablewrap{overflow:visible}
+  .md blockquote,.md img{page-break-inside:avoid;break-inside:avoid}
+  .md a{color:var(--fg)}
+  .md img{max-width:100%!important}
+}
+</style>
+</head>
+<body data-theme="light" data-view="split">
+<div id="app">
+  <header id="topbar">
+    <div class="brand">MD Studio</div>
+    <div class="fileinfo">
+      <span id="fileName">未打开文件</span>
+      <span id="filePath"></span>
+    </div>
+    <div class="actions">
+      <div class="seg" id="viewSeg">
+        <button data-view="edit">源码</button>
+        <button data-view="split">分栏</button>
+        <button data-view="preview">预览</button>
+      </div>
+      <button id="btnNew" title="新建空白文档">新建</button>
+      <button id="btnSaveAs" title="另存为新文件">另存为</button>
+      <button id="btnSave" class="primary">保存</button>
+      <button id="btnPrint" title="打印（A4）/ 另存为 PDF">打印</button>
+      <span id="status"></span>
+      <div id="fgWrap">
+        <button id="btnFgColor" title="字体颜色">A</button>
+        <div id="fgPalette">
+          <div class="fg-tip">选中文字上色；不选文字 = 接着打的字用这个颜色</div>
+          <div class="fg-grid" id="fgGrid"></div>
+          <div class="fg-row">
+            <input id="fgHex" maxlength="7" placeholder="#d93025" spellcheck="false">
+            <button id="fgApply">应用</button>
+          </div>
+          <div class="fg-row">
+            <button id="fgReset">恢复默认颜色</button>
+          </div>
+        </div>
+      </div>
+      <button id="btnTheme" title="切换主题">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="sidebar">
+      <div class="tabs">
+        <button data-tab="files" class="on">文件</button>
+        <button data-tab="outline">大纲</button>
+        <button data-tab="search">搜索</button>
+      </div>
+
+      <div class="pane on" id="paneFiles">
+        <div class="rootbar">
+          <input id="rootInput" spellcheck="false" placeholder="根目录，如 D:\笔记">
+          <button id="btnRoot">打开</button>
+        </div>
+        <div class="drives" id="drives"></div>
+        <div id="nameSearchBox">
+          <div class="sect">搜索文件名</div>
+          <div class="searchbar">
+            <input id="nameSearchInput" placeholder="文件名关键词（回车）" spellcheck="false">
+            <button id="btnNameSearch">搜</button>
+          </div>
+          <div id="nameSearchResults" class="results"></div>
+        </div>
+        <div class="sect">最近打开</div>
+        <div id="recentBox"></div>
+        <div class="sect">目录</div>
+        <div id="tree"></div>
+      </div>
+
+      <div class="pane" id="paneOutline">
+        <div id="outline" class="outline"></div>
+      </div>
+
+      <div class="pane" id="paneSearch">
+        <div class="searchbar">
+          <input id="searchInput" placeholder="当前文件内搜索（回车）" spellcheck="false">
+          <button id="btnSearch">搜</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="searchCase"> 区分大小写</label>
+        <div id="searchResults" class="results"></div>
+      </div>
+    </aside>
+
+    <section id="workspace">
+      <div id="toolbar">
+        <button data-cmd="h1">H1</button>
+        <button data-cmd="h2">H2</button>
+        <button data-cmd="h3">H3</button>
+        <button data-cmd="h1+" title="提升标题级别">↑</button>
+        <button data-cmd="h1-" title="降低标题级别">↓</button>
+        <span class="sep"></span>
+        <button data-cmd="bold" title="粗体 Ctrl+B"><b>B</b></button>
+        <button data-cmd="italic" title="斜体 Ctrl+I"><i>I</i></button>
+        <button data-cmd="strike">S̶</button>
+        <button data-cmd="code" title="行内代码">`code`</button>
+        <span class="sep"></span>
+        <button data-cmd="ul">• 列</button>
+        <button data-cmd="ol">1. 列</button>
+        <button data-cmd="task">☑ 任务</button>
+        <button data-cmd="quote">❝ 引用</button>
+        <span class="sep"></span>
+        <button data-cmd="table">▦ 表格</button>
+        <button data-cmd="pre">代码块</button>
+        <button data-cmd="link" title="链接 Ctrl+K">🔗</button>
+        <button data-cmd="image">🖼</button>
+        <button data-cmd="hr">分割</button>
+      </div>
+      <div id="panes">
+        <div id="editorWrap"><textarea id="editor" spellcheck="false" placeholder="从左侧选择文件后开始编辑，Ctrl+S 保存"></textarea></div>
+        <div id="previewWrap"><article id="preview" class="md"></article></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="statusbar">
+    <span id="statCursor">行 1，列 1</span>
+    <span id="statCount"></span>
+    <span id="statEnc"></span>
+    <span class="right" id="statDirty"></span>
+  </footer>
+</div>
+<div id="toast"></div>
+<div id="dialogMask" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div id="dialogBox">
+    <h3 id="dialogTitle">保存新文件</h3>
+    <div class="tip" id="dialogTip"></div>
+    <input id="dialogInput" spellcheck="false" placeholder="文件名或完整路径">
+    <div id="dialogError"></div>
+    <div class="dialog-actions">
+      <button id="dialogCancel">取消</button>
+      <button id="dialogOk" class="primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const editor = $('#editor');
+const preview = $('#preview');
+const previewWrap = $('#previewWrap');
+const rootInput = $('#rootInput');
+const treeBox = $('#tree');
+const ENC_NAMES = { utf8: 'UTF-8', utf8bom: 'UTF-8 BOM', utf16le: 'UTF-16 LE', utf16be: 'UTF-16 BE', gbk: 'GBK' };
+const VIEWS = ['edit', 'split', 'preview'];
+const savedView = localStorage.getItem('mdstudio.view');
+
+const state = {
+  root: localStorage.getItem('mdstudio.root') || '',
+  path: '', name: '', dir: '', encoding: 'utf8', newline: '\n', mtime: 0, saved: '',
+  view: VIEWS.includes(savedView) ? savedView : 'split'
+};
+let openSeq = 0, rootSeq = 0, editVersion = 0, saving = false;
+
+const toArr = x => Array.isArray(x) ? x : (x === null || x === undefined ? [] : [x]);
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+const MD_TOKEN = (() => { const t = '__MDSTUDIO_TOKEN__'; return t.startsWith('__MDSTUDIO_') ? '' : t; })();
+
+async function api(url, opts) {
+  opts = opts || {};
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), opts.timeout || 20000);
+  const init = Object.assign({}, opts, {
+    headers: Object.assign({ 'X-MDStudio': '1' }, MD_TOKEN ? { 'x-md-token': MD_TOKEN } : {}, opts.headers || {}),
+    signal: ctrl.signal
+  });
+  delete init.timeout;
+  try {
+    const r = await fetch(url, init);
+    const t = await r.text();
+    try { return JSON.parse(t); } catch { return { ok: false, error: '服务返回非 JSON：' + t.slice(0, 120) }; }
+  } catch (e) {
+    return { ok: false, error: e.name === 'AbortError' ? '请求超时，请重试' : '连接服务失败：' + e.message };
+  } finally { clearTimeout(timer); }
+}
+
+/* ============================================================ Markdown 渲染 */
+const MD = (() => {
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+  const HEX_SRC = '(?:#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})';
+  const colorSpanRe = () => new RegExp('<span style="color:' + HEX_SRC + '">[\\s\\S]*?<\\/span>', 'g');
+
+  function decodeLite(s) {
+    return s.replace(/&#(\d+);?|&#x([0-9a-f]+);?|&colon;|&tab;|&newline;/gi, (m, d, h) => {
+      const lm = m.toLowerCase();
+      if (lm === '&colon;') return ':';
+      if (lm === '&tab;') return '\t';
+      if (lm === '&newline;') return '\n';
+      try { return String.fromCodePoint(parseInt(d || h, d ? 10 : 16)); } catch (e) { return ''; }
+    });
+  }
+
+  function safeUrl(u) {
+    const norm = decodeLite(String(u).replace(/&amp;/g, '&')).replace(/%3a/gi, ':').replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
+    if (/^(https?:|mailto:|tel:)/.test(norm)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/.test(norm)) return '#';
+    return u || '#';
+  }
+
+  const slugBase = t => {
+    const s = t.toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-').replace(/^-+|-+$/g, '');
+    return 'h-' + (s || 'x');
+  };
+
+  function normalizeParts(parts) {
+    const out = [];
+    for (const p of parts) {
+      if (!p || p === '.') continue;
+      if (p === '..') { if (out.length > 1) out.pop(); continue; }
+      out.push(p);
+    }
+    return out.join('\\');
+  }
+
+  function resolveLocalPath(dir, rel) {
+    rel = String(rel || '');
+    if (/^[a-zA-Z]:[\\/]/.test(rel)) return normalizeParts(rel.split(/[\\/]+/));
+    const base = (dir || '').replace(/[\\/]+$/, '');
+    const raw = (base ? base + '\\' : '') + rel.replace(/^[\\/]+/, '');
+    return normalizeParts(raw.split(/[\\/]+/));
+  }
+
+  function resolveSrc(url, dir) {
+    const rawUrl = url.replace(/&amp;/g, '&');
+    if (/^https?:/i.test(rawUrl) || /^blob:/i.test(rawUrl)) return rawUrl;
+    if (/^data:image\/(png|jpeg|gif|webp|bmp|x-icon|avif);base64,/i.test(rawUrl)) return rawUrl;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^[a-zA-Z]:[\\/]/.test(url)) return '#';
+    let rel = url.split('#')[0];
+    try { rel = decodeURIComponent(rel); } catch (e) { }
+    return '/api/asset?path=' + encodeURIComponent(resolveLocalPath(dir, rel));
+  }
+
+  function parseHeading(line) {
+    const m = line.match(/^ {0,3}(#{1,6})(?:[ \t]+(.*))?$/);
+    if (!m) return null;
+    let t = (m[2] || '').replace(/[ \t]+$/, '');
+    t = /^#+$/.test(t) ? '' : t.replace(/[ \t]+#+$/, '');
+    return { level: m[1].length, text: t };
+  }
+
+  function inline(text, ctx) {
+    const codes = [];
+    const spans = [];
+    const spanRe = new RegExp('<span style="color:(' + HEX_SRC + ')">([\\s\\S]*?)<\\/span>', 'g');
+    let s = text.replace(spanRe, (m, c, t) => {
+      spans.push({ c: c, t: t });
+      return '\u0003' + (spans.length - 1) + '\u0003';
+    });
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return '\u0001' + (codes.length - 1) + '\u0001'; });
+    const urlPat = '((?:[^()\\s]|\\([^()]*\\))+)';
+    const imgRe = new RegExp('!\\[([^\\]]*)\\]\\(\\s*' + urlPat + '(?:\\s+["\']([^"\']*)["\'])?\\s*\\)', 'g');
+    const linkRe = new RegExp('\\[([^\\]]+)\\]\\(\\s*' + urlPat + '(?:\\s+["\']([^"\']*)["\'])?\\s*\\)', 'g');
+    s = s.replace(imgRe, (m, alt, url, title) =>
+      '<img src="' + esc(resolveSrc(url, ctx.dir)) + '" alt="' + alt + '"' + (title ? ' title="' + title + '"' : '') + '>');
+    s = s.replace(linkRe, (m, t, url, title) =>
+      '<a href="' + safeUrl(url) + '" target="_blank" rel="noreferrer"' + (title ? ' title="' + title + '"' : '') + '>' + t + '</a>');
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)）]+)/g, (m, p, u) =>
+      p + '<a href="' + u + '" target="_blank" rel="noreferrer">' + u + '</a>');
+    s = s.replace(/\*\*\*([^*\n]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^\w_])__([^_\n]+)__(?!\w)/g, '$1<strong>$2</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[^\w_])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+    s = s.replace(/\u0001(\d+)\u0001/g, (m, i) => '<code>' + codes[+i] + '</code>');
+    s = s.replace(/\u0003(\d+)\u0003/g, (m, i) => '<span style="color:' + spans[+i].c + '">' + inline(spans[+i].t, ctx) + '</span>');
+    return s;
+  }
+
+  function isBlockStart(l, next) {
+    if (/^ {0,3}(`{3,}|~{3,})/.test(l)) return true;
+    if (parseHeading(l)) return true;
+    if (/^ {0,3}>/.test(l)) return true;
+    if (/^ {0,3}([-*+]|\d+[.)])\s+/.test(l)) return true;
+    if (/^ {0,3}([-*_])\s*(?:\1\s*){2,}$/.test(l)) return true;
+    if (l.includes('|') && next && /^ {0,3}\|?[\s:|-]*-[\s:|-]*\|?[\s:|-]*$/.test(next)) return true;
+    return false;
+  }
+
+  function splitRow(l) {
+    const s = l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '');
+    const cells = [];
+    let cur = '', inCode = false;
+    for (let k = 0; k < s.length; k++) {
+      const ch = s[k];
+      if (ch === '\\' && s[k + 1] === '|') { cur += '|'; k++; continue; }
+      if (ch === '`') inCode = !inCode;
+      if (ch === '|' && !inCode) { cells.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    cells.push(cur.trim());
+    return cells;
+  }
+
+  function tableHtml(lines, start, ctx, offset) {
+    const head = splitRow(lines[start]);
+    const align = splitRow(lines[start + 1]).map(c => {
+      const L = c.startsWith(':'), R = c.endsWith(':');
+      return (L && R) ? 'center' : R ? 'right' : L ? 'left' : '';
+    });
+    let i = start + 2;
+    const rows = [];
+    while (i < lines.length && lines[i].trim() && lines[i].includes('|')) { rows.push(splitRow(lines[i])); i++; }
+    const st = k => align[k] ? ' style="text-align:' + align[k] + '"' : '';
+    let h = '<table><thead><tr data-l="' + (start + 1 + offset) + '">';
+    head.forEach((c, k) => { h += '<th' + st(k) + '>' + inline(c, ctx) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    rows.forEach((r, ri) => {
+      h += '<tr data-l="' + (start + 3 + ri + offset) + '">';
+      head.forEach((c, k) => { h += '<td' + st(k) + '>' + inline(r[k] || '', ctx) + '</td>'; });
+      h += '</tr>';
+    });
+    return { html: h + '</tbody></table>', next: i };
+  }
+
+  function listHtml(lines, start, ctx, offset) {
+    const items = [];
+    let i = start;
+    while (i < lines.length) {
+      const m = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+      if (m) {
+        items.push({ indent: m[1].replace(/\t/g, '    ').length, ordered: /^\d/.test(m[2]), text: m[3], line: i + 1 + offset });
+        i++;
+        continue;
+      }
+      if (/^\s*$/.test(lines[i])) break;
+      if (items.length && /^\s+\S/.test(lines[i])) { items[items.length - 1].text += ' ' + lines[i].trim(); i++; continue; }
+      break;
+    }
+    let h = '';
+    const stack = [];
+    items.forEach(it => {
+      while (stack.length && it.indent < stack[stack.length - 1].indent) {
+        const c = stack.pop();
+        h += '</li></' + c.tag + '>';
+      }
+      const tag = it.ordered ? 'ol' : 'ul';
+      const top = stack[stack.length - 1];
+      if (!top || it.indent > top.indent) {
+        h += '<' + tag + '>';
+        stack.push({ indent: it.indent, tag });
+      } else {
+        h += '</li>';
+        if (top.tag !== tag) {
+          h += '</' + top.tag + '><' + tag + '>';
+          top.tag = tag;
+        }
+      }
+      const task = it.text.match(/^\[([ xX])\]\s+(.*)$/);
+      if (task) {
+        h += '<li class="task" data-l="' + it.line + '"><input type="checkbox" disabled' + (task[1].toLowerCase() === 'x' ? ' checked' : '') + '> ' + inline(task[2], ctx);
+      } else {
+        h += '<li data-l="' + it.line + '">' + inline(it.text, ctx);
+      }
+    });
+    while (stack.length) { const c = stack.pop(); h += '</li></' + c.tag + '>'; }
+    return { html: h, next: i };
+  }
+
+  function render(src, offset, ctx) {
+    offset = offset || 0;
+    ctx = ctx || {};
+    if (!ctx.ids) ctx.ids = Object.create(null);
+    const lines = String(src).replace(/\r\n?/g, '\n').split('\n');
+    const n = lines.length;
+    const out = [];
+    let i = 0;
+    const L = k => k + 1 + offset;
+
+    while (i < n) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+
+      let m = line.match(/^ {0,3}(`{3,}|~{3,})\s*([^\s`]*)/);
+      if (m) {
+        const marker = m[1], lang = m[2], sl = L(i);
+        i++;
+        const buf = [];
+        while (i < n) {
+          const cm = lines[i].match(/^ {0,3}(`{3,}|~{3,})\s*$/);
+          if (cm && cm[1][0] === marker[0] && cm[1].length >= marker.length) { i++; break; }
+          buf.push(lines[i]); i++;
+        }
+        out.push('<pre data-l="' + sl + '"><code class="lang-' + esc(lang || 'text') + '">' + esc(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      const hd = parseHeading(line);
+      if (hd) {
+        const base = slugBase(hd.text);
+        const id = ctx.ids[base] ? base + '-' + (++ctx.ids[base]) : (ctx.ids[base] = 1, base);
+        out.push('<h' + hd.level + ' data-l="' + L(i) + '" id="' + id + '">' + inline(hd.text, ctx) + '</h' + hd.level + '>');
+        i++; continue;
+      }
+
+      if (/^ {0,3}([-*_])\s*(?:\1\s*){2,}$/.test(line)) {
+        out.push('<hr data-l="' + L(i) + '">'); i++; continue;
+      }
+
+      if (/^ {0,3}>/.test(line)) {
+        const sl = L(i);
+        const buf = [];
+        while (i < n && /^ {0,3}>/.test(lines[i])) { buf.push(lines[i].replace(/^ {0,3}>\s?/, '')); i++; }
+        out.push('<blockquote data-l="' + sl + '">' + render(buf.join('\n'), sl - 1, ctx) + '</blockquote>');
+        continue;
+      }
+
+      if (line.includes('|') && i + 1 < n && /^ {0,3}\|?[\s:|-]*-[\s:|-]*\|?[\s:|-]*$/.test(lines[i + 1]) && lines[i + 1].includes('-')) {
+        const t = tableHtml(lines, i, ctx, offset);
+        out.push('<div class="tablewrap">' + t.html + '</div>');
+        i = t.next; continue;
+      }
+
+      if (/^ {0,3}([-*+]|\d+[.)])\s+/.test(line)) {
+        const l = listHtml(lines, i, ctx, offset);
+        out.push('<div class="listwrap">' + l.html + '</div>');
+        i = l.next; continue;
+      }
+
+      const sl = L(i);
+      const buf = [line];
+      i++;
+      while (i < n && lines[i].trim() && !isBlockStart(lines[i], lines[i + 1])) { buf.push(lines[i]); i++; }
+      out.push('<p data-l="' + sl + '">' + inline(buf.join('\n'), ctx).replace(/\n/g, '<br>') + '</p>');
+    }
+    return out.join('\n');
+  }
+
+  return { render, esc, parseHeading, resolveLocalPath };
+})();
+
+/* ============================================================ 预览与滚动同步 */
+let renderTimer = null;
+function renderPreviewNow() {
+  clearTimeout(renderTimer);
+  const html = MD.render(editor.value, 0, { dir: state.dir });
+  preview.innerHTML = html || '<div class="empty">（空文档）</div>';
+}
+function refreshPreview() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderPreviewNow, 50);
+}
+function previewBlocks() {
+  return Array.from(preview.querySelectorAll('[data-l]')).filter(b => !b.querySelector('[data-l]'));
+}
+
+let scrollLock = 0;
+let _lineTops = null, _lineTopsKey = '';
+function editorPadTop() {
+  return parseFloat(getComputedStyle(editor).paddingTop) || 0;
+}
+function lineTops() {
+  const key = editor.clientWidth + ':' + editVersion;
+  if (_lineTops && _lineTopsKey === key) return _lineTops;
+  let m = $('#_measure');
+  if (!m) { m = document.createElement('div'); m.id = '_measure'; document.body.appendChild(m); }
+  const cs = getComputedStyle(editor);
+  const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+  m.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;margin:0;border:0;padding:0;'
+    + 'box-sizing:content-box;white-space:pre-wrap;overflow-wrap:break-word;'
+    + 'width:' + Math.max(1, editor.clientWidth - pl - pr) + 'px;'
+    + 'font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';font-weight:' + cs.fontWeight + ';line-height:' + cs.lineHeight + ';'
+    + 'letter-spacing:' + cs.letterSpacing + ';tab-size:' + cs.tabSize + ';';
+  const lines = editor.value.split('\n');
+  const frag = document.createDocumentFragment();
+  for (const l of lines) {
+    const d = document.createElement('div');
+    d.textContent = l || '\u200b';
+    frag.appendChild(d);
+  }
+  m.textContent = '';
+  m.appendChild(frag);
+  const tops = new Array(lines.length);
+  for (let i = 0; i < lines.length; i++) tops[i] = m.children[i].offsetTop;
+  m.textContent = '';
+  _lineTops = tops; _lineTopsKey = key;
+  return tops;
+}
+let _progEd = -1, _progPw = -1;
+function scrollEditorToLine(line) {
+  if (!editor.clientWidth) return;
+  const tops = lineTops();
+  const i = Math.min(Math.max(0, line - 1), tops.length - 1);
+  editor.scrollTop = Math.max(0, editorPadTop() + tops[i] - 8);
+  _progEd = editor.scrollTop;
+}
+function lineFromScrollTop() {
+  const tops = lineTops();
+  const y = Math.max(0, editor.scrollTop - editorPadTop() + 8);
+  let lo = 0, hi = tops.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (tops[mid] <= y) lo = mid; else hi = mid - 1;
+  }
+  return lo + 1;
+}
+
+function scrollPreviewToLine(line) {
+  const blocks = previewBlocks();
+  let target = null;
+  for (const b of blocks) {
+    if (+b.dataset.l <= line) target = b; else break;
+  }
+  const w = previewWrap.getBoundingClientRect();
+  if (!target) { previewWrap.scrollTop = 0; _progPw = 0; return; }
+  previewWrap.scrollTop += target.getBoundingClientRect().top - w.top - 4;
+  _progPw = previewWrap.scrollTop;
+}
+
+function syncPreviewFromEditor() {
+  if (state.view === 'edit') return;
+  if (Math.abs(editor.scrollTop - _progEd) < 1) return;
+  if (Date.now() < scrollLock) return;
+  _progEd = -1;
+  const topLine = lineFromScrollTop();
+  scrollLock = Date.now() + 100;
+  scrollPreviewToLine(topLine);
+}
+
+function syncEditorFromPreview() {
+  if (state.view === 'preview') return;
+  if (Math.abs(previewWrap.scrollTop - _progPw) < 1) return;
+  if (Date.now() < scrollLock) return;
+  _progPw = -1;
+  const blocks = previewBlocks();
+  const p = preview.getBoundingClientRect();
+  let found = null;
+  for (const b of blocks) {
+    if (b.getBoundingClientRect().bottom > p.top + 4) { found = b; break; }
+  }
+  scrollLock = Date.now() + 100;
+  if (found) scrollEditorToLine(+found.dataset.l);
+}
+
+/* ============================================================ 状态 */
+const isDirty = () => editor.value !== state.saved;
+
+function updateDirty() {
+  const d = isDirty();
+  const el = $('#statDirty');
+  el.textContent = d ? '● 未保存' : (state.path ? '已保存' : '');
+  el.classList.toggle('dirty', !!d);
+}
+
+function updateCursor() {
+  const pos = editor.selectionStart;
+  const before = editor.value.slice(0, pos);
+  const line = before.split('\n').length;
+  const col = pos - before.lastIndexOf('\n');
+  $('#statCursor').textContent = '行 ' + line + '，列 ' + col;
+  const hasDoc = !!state.path || editor.value !== '';
+  $('#statCount').textContent = hasDoc ? editor.value.length + ' 字符 · ' + editor.value.split('\n').length + ' 行' : '';
+  $('#statEnc').textContent = hasDoc ? (ENC_NAMES[state.encoding] || state.encoding) + (state.newline === '\r\n' ? ' · CRLF' : ' · LF') : '';
+}
+
+function updateHeader() {
+  const untitled = !state.path && isDirty();
+  $('#fileName').textContent = state.path ? state.name : (untitled ? '未命名（未保存）' : '未打开文件');
+  $('#filePath').textContent = state.path ? state.dir : '';
+  document.title = (state.path ? state.name + ' — ' : (untitled ? '未命名 — ' : '')) + 'MD Studio';
+}
+
+/* ============================================================ 打开 / 保存 */
+let pathDialogResolve = null;
+function askSavePath(title, tip, value) {
+  return new Promise(resolve => {
+    pathDialogResolve = resolve;
+    $('#dialogTitle').textContent = title;
+    $('#dialogTip').textContent = tip;
+    $('#dialogInput').value = value || '';
+    $('#dialogError').textContent = '';
+    $('#dialogMask').classList.add('open');
+    setTimeout(() => { const inp = $('#dialogInput'); inp.focus(); inp.select(); }, 0);
+  });
+}
+function closeSaveDialog(value) {
+  const resolve = pathDialogResolve;
+  pathDialogResolve = null;
+  $('#dialogMask').classList.remove('open');
+  if (resolve) resolve(value);
+}
+function splitPath(p) {
+  const s = String(p || '').replace(/\//g, '\\');
+  const i = s.lastIndexOf('\\');
+  return i >= 0 ? { dir: s.slice(0, i), name: s.slice(i + 1) } : { dir: '', name: s };
+}
+const samePath = (a, b) => String(a || '').replace(/\//g, '\\').toLowerCase() === String(b || '').replace(/\//g, '\\').toLowerCase();
+function resolveSavePath(input) {
+  const s = String(input || '').trim().replace(/^"|"$/g, '');
+  if (!s) return '';
+  if (/^[A-Za-z]:[\\/]/.test(s) || s.startsWith('\\\\') || s.startsWith('/')) return s;
+  const base = (state.root || rootInput.value.trim()).replace(/[\\/]+$/, '');
+  if (!base) return '';
+  return base + (base.includes('\\') ? '\\' : '/') + s;
+}
+function savedPathSuggestion() {
+  if (state.path) return state.path;
+  const base = (state.root || rootInput.value.trim()).replace(/[\\/]+$/, '');
+  if (!base) return '未命名.md';
+  return base + (base.includes('\\') ? '\\' : '/') + '未命名.md';
+}
+
+function markActiveFile() {
+  const cur = (state.path || '').toLowerCase();
+  document.querySelectorAll('.node.file').forEach(n => {
+    n.classList.toggle('active', !!cur && (n.dataset.path || '').toLowerCase() === cur);
+  });
+}
+
+async function openFile(path, force) {
+  if (!path) return false;
+  if (!force && isDirty() && !confirm('当前文件有未保存的修改，确定放弃？')) { markActiveFile(); return false; }
+  const seq = ++openSeq;
+  const prevPath = state.path, prevVal = editor.value;
+  const r = await api('/api/file?path=' + encodeURIComponent(path));
+  if (seq !== openSeq) return false;
+  if (!r.ok) { toast(r.error || '打开失败'); markActiveFile(); return false; }
+  if (!force && (state.path !== prevPath || editor.value !== prevVal) &&
+      !confirm('读取文件期间编辑器内容有变化，仍要打开所选文件并放弃这些变化？')) { markActiveFile(); return false; }
+
+  const crlf = (r.content.match(/\r\n/g) || []).length;
+  const loneLf = (r.content.replace(/\r\n/g, '').match(/\n/g) || []).length;
+  const norm = r.content.replace(/\r\n?/g, '\n');
+  Object.assign(state, {
+    path: r.path, name: r.name, dir: r.dir, encoding: r.encoding,
+    newline: crlf > 0 && crlf >= loneLf ? '\r\n' : '\n',
+    mtime: r.mtime, saved: norm
+  });
+  editor.value = norm;
+  editor.scrollTop = 0;
+  previewWrap.scrollTop = 0;
+  editor.setSelectionRange(0, 0);
+  _progEd = 0; _progPw = 0;
+  editVersion++;
+  localStorage.setItem('mdstudio.last', r.path);
+  updateHeader(); updateDirty(); updateCursor(); buildOutline(); renderPreviewNow(); loadRecent(); markActiveFile();
+  return true;
+}
+
+let statusTimer = null;
+function setStatus(text, clearAfter) {
+  clearTimeout(statusTimer);
+  $('#status').textContent = text;
+  if (clearAfter) statusTimer = setTimeout(() => { $('#status').textContent = ''; }, clearAfter);
+}
+
+function newDocument() {
+  if (saving) { toast('正在保存，请稍候'); return; }
+  if (isDirty() && !confirm('当前文档有未保存的修改，确定新建？')) return;
+  Object.assign(state, { path: '', name: '', dir: '', encoding: 'utf8', newline: '\n', mtime: 0, saved: '' });
+  editor.value = '';
+  editor.scrollTop = 0;
+  previewWrap.scrollTop = 0;
+  editor.setSelectionRange(0, 0);
+  _progEd = 0; _progPw = 0;
+  editVersion++;
+  localStorage.removeItem('mdstudio.last');
+  updateHeader(); updateDirty(); updateCursor(); buildOutline(); renderPreviewNow(); markActiveFile();
+  editor.focus();
+}
+
+async function saveAs() {
+  if (saving) return false;
+  if ($('#dialogMask').classList.contains('open')) return false;
+  const base = (state.root || rootInput.value.trim()).replace(/[\\/]+$/, '');
+  const tip = base ? `输入文件名（保存到 ${base}）或完整绝对路径。` : '输入完整绝对路径。';
+  const input = await askSavePath(state.path ? '另存为' : '保存新文件', tip, savedPathSuggestion());
+  if (!input) return false;
+  const target = resolveSavePath(input);
+  if (!target) { toast('需要先设置根目录，或输入完整绝对路径'); return false; }
+  if (!/\.(md|markdown|mdown|txt)$/i.test(target)) { toast('文件名需以 .md / .markdown / .mdown / .txt 结尾'); return false; }
+  if (state.path && samePath(target, state.path)) return save();
+  return writeAs(target);
+}
+
+async function writeAs(target) {
+  if (saving) return false;
+  saving = true;
+  setStatus('另存为…');
+  const content = editor.value;
+  const wire = state.newline === '\r\n' ? content.replace(/\n/g, '\r\n') : content;
+  let encoding = 'utf8';
+  try {
+    let r = await api('/api/new', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: 60000,
+      body: JSON.stringify({ path: target, content: wire })
+    });
+    if (!r.ok && r.code === 409) {
+      if (!confirm('目标文件已存在，是否覆盖？')) { setStatus(''); return false; }
+      const ex = await api('/api/file?path=' + encodeURIComponent(target));
+      if (!ex.ok) { setStatus(''); toast('无法覆盖目标文件：' + (ex.error || '打开失败')); return false; }
+      encoding = ex.encoding || 'utf8';
+      const exWire = (ex.content.match(/\r\n/g) || []).length > 0 ? content.replace(/\n/g, '\r\n') : content;
+      r = await api('/api/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: 60000,
+        body: JSON.stringify({ path: target, content: exWire, encoding, baseMtime: ex.mtime, force: false })
+      });
+    }
+    if (!r.ok) { setStatus(''); toast(r.error || '另存为失败，当前内容仍保留在编辑器中'); return false; }
+    const meta = await api('/api/file?path=' + encodeURIComponent(target));
+    if (meta.ok) {
+      const crlf = (meta.content.match(/\r\n/g) || []).length;
+      const loneLf = (meta.content.replace(/\r\n/g, '').match(/\n/g) || []).length;
+      Object.assign(state, {
+        path: meta.path, name: meta.name, dir: meta.dir, encoding: meta.encoding,
+        newline: crlf > 0 && crlf >= loneLf ? '\r\n' : '\n', mtime: meta.mtime, saved: content
+      });
+      localStorage.setItem('mdstudio.last', meta.path);
+    } else {
+      const sp = splitPath(target);
+      Object.assign(state, { path: target, name: sp.name, dir: sp.dir, encoding, mtime: r.mtime || Date.now(), saved: content });
+      localStorage.setItem('mdstudio.last', target);
+    }
+    updateHeader(); updateDirty(); updateCursor(); buildOutline(); renderPreviewNow(); loadRecent(); markActiveFile();
+    setStatus('已另存为', 1400);
+    return true;
+  } finally { saving = false; }
+}
+
+async function save(force) {
+  if (!state.path) return saveAs();
+  if (saving) return false;
+  if ($('#dialogMask').classList.contains('open')) return false;
+  saving = true;
+  let needSaveAs = false;
+  let savedOk = false;
+  try {
+    setStatus('保存中…');
+    let f = !!force;
+    let done = false;
+    while (!done) {
+      const targetPath = state.path;
+      const content = editor.value;
+      const wireContent = state.newline === '\r\n' ? content.replace(/\n/g, '\r\n') : content;
+      const r = await api('/api/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: 60000,
+        body: JSON.stringify({ path: targetPath, content: wireContent, encoding: state.encoding, baseMtime: state.mtime, force: f })
+      });
+      if (!r.ok) {
+        if (r.code === 409) {
+          setStatus('');
+          if (confirm('磁盘上的文件已被其他程序改动，仍要覆盖吗？（取消则保留磁盘内容）')) { f = true; continue; }
+          updateDirty();
+          done = true;
+          break;
+        }
+        setStatus('保存失败');
+        if (r.code === 404) {
+          toast((r.error || '文件不存在') + '；内容仍保留在当前编辑器');
+          needSaveAs = confirm('目标文件可能已被外部删除或移走。要另存为新文件吗？');
+        } else {
+          toast(r.error || '保存失败，内容仍保留在当前编辑器');
+        }
+        done = true;
+        break;
+      }
+      if (state.path !== targetPath) { done = true; break; }
+      state.mtime = r.mtime;
+      state.saved = content;
+      updateDirty();
+      if (editor.value === content) setStatus('已保存', 1200);
+      else { setStatus(''); toast('保存后又输入了新内容，当前仍是未保存状态'); }
+      savedOk = true;
+      done = true;
+    }
+  } finally { saving = false; }
+  if (needSaveAs) return saveAs();
+  return savedOk;
+}
+
+/* ============================================================ 大纲 */
+function buildOutline() {
+  const box = $('#outline');
+  const lines = editor.value.split('\n');
+  let fence = null;
+  const items = [];
+  lines.forEach((l, idx) => {
+    const fm = l.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (fm && fm[1][0] === fence[0] && fm[1].length >= fence.length && !fm[2].trim()) fence = null;
+      return;
+    }
+    if (fm) { fence = fm[1]; return; }
+    const hd = MD.parseHeading(l);
+    if (hd) items.push({ level: hd.level, text: hd.text, line: idx + 1 });
+  });
+  if (!items.length) { box.innerHTML = '<div class="hint">文档里没有 # 标题</div>'; return; }
+  box.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'oi';
+    b.style.paddingLeft = (6 + (it.level - 1) * 13) + 'px';
+    b.style.fontWeight = it.level <= 2 ? '600' : '400';
+    b.textContent = it.text || '（空标题）';
+    b.title = '第 ' + it.line + ' 行';
+    b.onclick = () => {
+      if (state.view === 'preview') scrollPreviewToLine(it.line);
+      else gotoLine(it.line);
+    };
+    box.appendChild(b);
+  });
+}
+
+function gotoLine(line, col, len) {
+  col = col || 0;
+  const lines = editor.value.split('\n');
+  let pos = 0;
+  for (let i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+  const end = len ? pos + col + len : pos + (lines[line - 1] || '').length;
+  if (state.view === 'preview') setView('split');
+  editor.focus();
+  editor.setSelectionRange(pos + col, Math.max(pos + col, end));
+  scrollEditorToLine(line);
+  updateCursor();
+  scrollPreviewToLine(line);
+  scrollLock = Date.now() + 150;
+}
+
+/* ============================================================ 文件树 */
+function nodeEl(it) {
+  const el = document.createElement('div');
+  el.className = 'node ' + (it.type === 'dir' ? 'dir' : 'file');
+  el.dataset.path = it.path;
+  const ico = document.createElement('span');
+  ico.className = 'ico';
+  ico.textContent = it.type === 'dir' ? '▸' : '·';
+  const nm = document.createElement('span');
+  nm.className = 'nm';
+  nm.textContent = it.name;
+  el.appendChild(ico); el.appendChild(nm);
+
+  if (it.type === 'dir') {
+    el.onclick = async () => {
+      const next = el.nextElementSibling;
+      if (el.classList.contains('open')) {
+        el.classList.remove('open');
+        if (next && next.classList.contains('children')) next.remove();
+        return;
+      }
+      el.classList.add('open');
+      const box = document.createElement('div');
+      box.className = 'children';
+      el.after(box);
+      box.innerHTML = '<div class="hint">加载中…</div>';
+      const r = await api('/api/tree?path=' + encodeURIComponent(it.path));
+      if (!box.isConnected || !el.classList.contains('open')) return;
+      box.innerHTML = '';
+      if (!r.ok) { box.innerHTML = '<div class="hint">' + MD.esc(r.error) + '</div>'; return; }
+      const items = toArr(r.items);
+      if (!items.length) box.innerHTML = '<div class="hint">（空）</div>';
+      items.forEach(x => box.appendChild(nodeEl(x)));
+      markActiveFile();
+    };
+  } else {
+    el.onclick = () => openFile(it.path);
+  }
+  return el;
+}
+
+async function setRoot(p) {
+  p = (p || '').trim();
+  if (!p) { toast('请输入根目录路径'); return; }
+  const seq = ++rootSeq;
+  const r = await api('/api/tree?path=' + encodeURIComponent(p));
+  if (seq !== rootSeq) return;
+  if (!r.ok) { toast(r.error); return; }
+  state.root = r.path;
+  localStorage.setItem('mdstudio.root', r.path);
+  rootInput.value = r.path;
+  treeBox.innerHTML = '';
+  const items = toArr(r.items);
+  if (!items.length) treeBox.innerHTML = '<div class="hint">该目录没有 md / txt 文件</div>';
+  items.forEach(x => treeBox.appendChild(nodeEl(x)));
+  markActiveFile();
+  $('#nameSearchInput').value = '';
+  $('#nameSearchResults').innerHTML = '';
+  nameSearchSeq++;
+}
+
+async function loadRecent() {
+  const r = await api('/api/recent');
+  const box = $('#recentBox');
+  box.innerHTML = '';
+  const items = r.ok ? toArr(r.items) : [];
+  if (!items.length) { box.innerHTML = '<div class="hint">暂无</div>'; return; }
+  items.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'recent-item';
+    b.textContent = String(p).split('\\').pop();
+    b.title = p;
+    b.onclick = () => openFile(p);
+    box.appendChild(b);
+  });
+}
+
+async function loadDrives() {
+  const r = await api('/api/drives');
+  const box = $('#drives');
+  box.innerHTML = '';
+  if (!r.ok) return;
+  toArr(r.items).forEach(d => {
+    const b = document.createElement('button');
+    b.textContent = d.replace(/\\$/, '');
+    b.onclick = () => setRoot(d);
+    box.appendChild(b);
+  });
+}
+
+/* ============================================================ 结构化编辑 */
+function onEdit() { editVersion++; refreshPreview(); buildOutline(); updateHeader(); updateDirty(); updateCursor(); }
+
+function wrapSel(before, after, placeholder) {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  const sel = editor.value.slice(s, e) || placeholder || '';
+  editor.setRangeText(before + sel + after, s, e, 'end');
+  editor.setSelectionRange(s + before.length, s + before.length + sel.length);
+  editor.focus();
+  onEdit();
+}
+
+function lineStartAt(pos) {
+  const v = editor.value;
+  let i = pos;
+  while (i > 0 && v[i - 1] !== '\n') i--;
+  return i;
+}
+
+function applyLinePrefix(make) {
+  const v = editor.value;
+  const from = lineStartAt(editor.selectionStart);
+  let to = editor.selectionEnd;
+  while (to < v.length && v[to] !== '\n') to++;
+  const out = v.slice(from, to).split('\n').map((l, i) => make(l, i)).join('\n');
+  editor.setRangeText(out, from, to, 'end');
+  editor.setSelectionRange(from, from + out.length);
+  editor.focus();
+  onEdit();
+}
+
+function insertBlock(text, caretOffset, selectLen) {
+  const v = editor.value;
+  const s = editor.selectionStart;
+  const pre = (s > 0 && v[s - 1] !== '\n') ? '\n' : '';
+  editor.setRangeText(pre + text, s, s, 'end');
+  const p = s + pre.length + (caretOffset === undefined ? text.length : caretOffset);
+  if (selectLen) editor.setSelectionRange(p, p + selectLen);
+  else editor.setSelectionRange(p, p);
+  editor.focus();
+  onEdit();
+}
+
+const CMDS = {
+  h1: () => applyLinePrefix(l => '# ' + l.replace(/^#+\s*/, '')),
+  h2: () => applyLinePrefix(l => '## ' + l.replace(/^#+\s*/, '')),
+  h3: () => applyLinePrefix(l => '### ' + l.replace(/^#+\s*/, '')),
+  'h1+': () => applyLinePrefix(l => l.replace(/^(#{2,6})(?=[ \t]|$)/, m => m.slice(1))),
+  'h1-': () => applyLinePrefix(l => l.replace(/^(#{1,6})(?=[ \t]|$)/, m => m.length < 6 ? '#' + m : m)),
+  bold: () => wrapSel('**', '**', '粗体'),
+  italic: () => wrapSel('*', '*', '斜体'),
+  strike: () => wrapSel('~~', '~~', '删除线'),
+  code: () => wrapSel('`', '`', '代码'),
+  ul: () => applyLinePrefix(l => l.replace(/^(\s*)(?:(?:[-*+]|\d+[.)])\s+)?/, '$1- ')),
+  ol: () => applyLinePrefix((l, i) => {
+    const ind = l.match(/^\s*/)[0];
+    const body = l.replace(/^\s*(?:(?:[-*+]|\d+[.)])\s+)?/, '');
+    return ind + (i + 1) + '. ' + body;
+  }),
+  task: () => applyLinePrefix(l => l.replace(/^(\s*)(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[ xX]\]\s+)?/, '$1- [ ] ')),
+  quote: () => applyLinePrefix(l => l.startsWith('> ') ? l.slice(2) : '> ' + l),
+  hr: () => insertBlock('\n---\n'),
+  pre: () => insertBlock('```\n\n```', 4),
+  table: () => insertBlock('| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n| 内容 | 内容 | 内容 |'),
+  link: () => {
+    const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+    wrapSel('[', '](https://)', sel || '链接文字');
+  },
+  image: () => insertBlock('![](图片路径)', 3, 4)
+};
+
+/* ============================================================ 搜索 */
+function highlight(text, q, ci) {
+  if (!q) return MD.esc(text);
+  const hay = ci ? text.toLowerCase() : text;
+  const needle = ci ? q.toLowerCase() : q;
+  let out = '', i = 0;
+  while (true) {
+    const k = hay.indexOf(needle, i);
+    if (k < 0) { out += MD.esc(text.slice(i)); break; }
+    out += MD.esc(text.slice(i, k)) + '<mark>' + MD.esc(text.slice(k, k + q.length)) + '</mark>';
+    i = k + Math.max(1, q.length);
+  }
+  return out;
+}
+
+function doSearch() {
+  const q = $('#searchInput').value.trim();
+  const box = $('#searchResults');
+  if (!q) { box.innerHTML = ''; return; }
+  if (!state.path) { box.innerHTML = '<div class="res-meta">请先打开一个文件</div>'; return; }
+  const ci = !$('#searchCase').checked;
+  const needle = ci ? q.toLowerCase() : q;
+  const lines = editor.value.split('\n');
+  const items = [];
+  let truncated = false;
+  for (let i = 0; i < lines.length && !truncated; i++) {
+    const raw = lines[i];
+    const hay = ci ? raw.toLowerCase() : raw;
+    let idx = hay.indexOf(needle);
+    while (idx >= 0) {
+      let text = raw;
+      if (raw.length > 220) {
+        const start = Math.max(0, Math.min(idx - 80, raw.length - 220));
+        const end = Math.min(raw.length, start + 220);
+        text = (start > 0 ? '…' : '') + raw.slice(start, end) + (end < raw.length ? '…' : '');
+      }
+      items.push({ line: i + 1, col: idx + 1, len: q.length, text });
+      if (items.length >= 300) { truncated = true; break; }
+      idx = hay.indexOf(needle, idx + Math.max(1, needle.length));
+    }
+  }
+  box.innerHTML = '';
+  if (!items.length) { box.innerHTML = '<div class="res-meta">没有匹配</div>'; return; }
+  const meta = document.createElement('div');
+  meta.className = 'res-meta';
+  meta.textContent = '命中 ' + items.length + ' 处' + (truncated ? '（仅显示前 300 处）' : '');
+  box.appendChild(meta);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'res-item';
+    const rel = document.createElement('span');
+    rel.className = 'res-rel';
+    rel.textContent = '第 ' + it.line + ' 行';
+    const ln = document.createElement('span');
+    ln.className = 'res-line';
+    ln.innerHTML = highlight(it.text, q, ci);
+    b.appendChild(rel); b.appendChild(ln);
+    b.onclick = () => gotoLine(it.line, it.col - 1, it.len);
+    box.appendChild(b);
+  });
+}
+
+let nameSearchSeq = 0;
+async function doNameSearch() {
+  const q = $('#nameSearchInput').value.trim();
+  const box = $('#nameSearchResults');
+  if (!q) { box.innerHTML = ''; nameSearchSeq++; return; }
+  if (!state.root) { box.innerHTML = '<div class="res-meta">先设置根目录</div>'; return; }
+  const seq = ++nameSearchSeq;
+  box.innerHTML = '<div class="res-meta">搜索中…</div>';
+  const r = await api('/api/findname?root=' + encodeURIComponent(state.root) + '&q=' + encodeURIComponent(q), { timeout: 15000 });
+  if (seq !== nameSearchSeq) return;
+  if (!r.ok) { box.innerHTML = '<div class="res-meta">' + MD.esc(r.error) + '</div>'; return; }
+  const items = toArr(r.items);
+  box.innerHTML = '';
+  if (!items.length) { box.innerHTML = '<div class="res-meta">没有匹配</div>'; return; }
+  const meta = document.createElement('div');
+  meta.className = 'res-meta';
+  meta.textContent = '匹配 ' + items.length + ' 个文件' + (r.truncated ? '（已截断）' : '');
+  box.appendChild(meta);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'res-item';
+    const nm = document.createElement('span');
+    nm.className = 'res-rel';
+    nm.innerHTML = highlight(it.name, q, true);
+    const dir = document.createElement('span');
+    dir.className = 'res-line';
+    dir.textContent = it.dir || '';
+    b.appendChild(nm); b.appendChild(dir);
+    b.onclick = () => openFile(it.path);
+    box.appendChild(b);
+  });
+}
+
+/* ============================================================ 事件 */
+editor.addEventListener('input', onEdit);
+editor.addEventListener('scroll', syncPreviewFromEditor);
+editor.addEventListener('click', updateCursor);
+editor.addEventListener('keyup', updateCursor);
+editor.addEventListener('select', updateCursor);
+previewWrap.addEventListener('scroll', syncEditorFromPreview);
+
+preview.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (href.startsWith('#')) {
+    e.preventDefault();
+    let frag = href.slice(1);
+    try { frag = decodeURIComponent(frag); } catch (err) { }
+    const norm = s => s.toLowerCase().replace(/\s+/g, '');
+    const heads = Array.from(preview.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+    const target = heads.find(h => norm(h.textContent) === norm(frag)) || heads.find(h => h.id === frag);
+    if (target) {
+      previewWrap.scrollTop += target.getBoundingClientRect().top - previewWrap.getBoundingClientRect().top - 8;
+      _progPw = previewWrap.scrollTop;
+    }
+    return;
+  }
+  if (/^(https?:|mailto:|tel:)/i.test(href)) return;
+  const clean = href.split('#')[0];
+  if (/\.(md|markdown|mdown|txt)$/i.test(clean)) {
+    e.preventDefault();
+    let rel = clean;
+    try { rel = decodeURIComponent(rel); } catch (err) { }
+    openFile(MD.resolveLocalPath(state.dir, rel));
+  }
+});
+
+editor.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    if (e.shiftKey) {
+      const v = editor.value, from = lineStartAt(editor.selectionStart);
+      let to = editor.selectionEnd;
+      while (to < v.length && v[to] !== '\n') to++;
+      const out = v.slice(from, to).split('\n').map(l => l.replace(/^ {1,2}/, '')).join('\n');
+      editor.setRangeText(out, from, to, 'end');
+      editor.setSelectionRange(from, from + out.length);
+      onEdit();
+      return;
+    }
+    const s = editor.selectionStart, t = editor.selectionEnd;
+    editor.setRangeText('  ', s, t, 'end');
+    onEdit();
+    return;
+  }
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'b') { e.preventDefault(); CMDS.bold(); }
+  else if (k === 'i') { e.preventDefault(); CMDS.italic(); }
+  else if (k === 'k') { e.preventDefault(); CMDS.link(); }
+});
+
+// Ctrl+S 全局生效，避免焦点不在编辑区时触发浏览器“另存网页”
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  if (e.key === 'Escape' && $('#dialogMask').classList.contains('open')) { closeSaveDialog(null); return; }
+  if (e.key === 'Escape') $('#fgPalette').classList.remove('open');
+});
+
+window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+function setView(v) {
+  if (!VIEWS.includes(v)) v = 'split';
+  state.view = v;
+  localStorage.setItem('mdstudio.view', v);
+  document.body.dataset.view = v;
+  document.querySelectorAll('#viewSeg button').forEach(x => x.classList.toggle('on', x.dataset.view === v));
+}
+$('#viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if (b) setView(b.dataset.view);
+});
+
+$('#toolbar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cmd]');
+  if (!b) return;
+  const fn = CMDS[b.dataset.cmd];
+  if (fn) fn();
+});
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    const id = 'pane' + b.dataset.tab[0].toUpperCase() + b.dataset.tab.slice(1);
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === id));
+    if (b.dataset.tab === 'outline') buildOutline();
+    if (b.dataset.tab === 'search') $('#searchInput').focus();
+  };
+});
+
+$('#btnSave').onclick = () => save();
+$('#btnNew').onclick = newDocument;
+$('#btnSaveAs').onclick = () => saveAs();
+$('#dialogOk').onclick = () => {
+  const v = $('#dialogInput').value.trim();
+  if (!v) { $('#dialogError').textContent = '请输入文件名或完整路径'; return; }
+  closeSaveDialog(v);
+};
+$('#dialogCancel').onclick = () => closeSaveDialog(null);
+$('#dialogInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#dialogOk').click(); }
+  if (e.key === 'Escape') { e.preventDefault(); closeSaveDialog(null); }
+});
+$('#dialogMask').addEventListener('mousedown', e => { if (e.target === $('#dialogMask')) closeSaveDialog(null); });
+let printRestore = null;
+function restoreAfterPrint() {
+  if (!printRestore) return;
+  document.title = printRestore.title;
+  try { history.replaceState(null, '', printRestore.url); } catch (e) { }
+  printRestore = null;
+}
+window.addEventListener('beforeprint', () => {
+  if (printRestore) return;
+  renderPreviewNow();
+  printRestore = { title: document.title, url: location.href };
+  document.title = state.name ? state.name.replace(/\.(md|markdown|mdown|txt)$/i, '') : 'MD Studio';
+  try { history.replaceState(null, '', '/'); } catch (e) { }
+});
+window.addEventListener('afterprint', restoreAfterPrint);
+$('#btnPrint').onclick = () => {
+  if (!state.path) { toast('还没有打开文件'); return; }
+  window.print();
+  restoreAfterPrint();
+};
+$('#btnRoot').onclick = () => setRoot(rootInput.value.trim());
+rootInput.addEventListener('keydown', e => { if (e.key === 'Enter') setRoot(rootInput.value.trim()); });
+$('#btnSearch').onclick = doSearch;
+$('#searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+$('#searchInput').addEventListener('input', () => { if (!$('#searchInput').value.trim()) $('#searchResults').innerHTML = ''; });
+let nameSearchTimer = null;
+$('#btnNameSearch').onclick = () => { clearTimeout(nameSearchTimer); doNameSearch(); };
+$('#nameSearchInput').addEventListener('input', () => { clearTimeout(nameSearchTimer); nameSearchTimer = setTimeout(doNameSearch, 350); });
+$('#nameSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(nameSearchTimer); doNameSearch(); } });
+$('#btnTheme').onclick = () => {
+  const cur = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.body.dataset.theme = cur;
+  localStorage.setItem('mdstudio.theme', cur);
+};
+
+const fgPalette = $('#fgPalette');
+const HEX_SRC = '(?:#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})';
+const spanOpenStr = '<span style="color:' + HEX_SRC + '">';
+const anySpanRe = () => new RegExp('<span style="color:' + HEX_SRC + '">([\\s\\S]*?)<\\/span>', 'g');
+const tagReFactory = () => new RegExp('(<span style="color:(' + HEX_SRC + ')">)|(<\\/span>)', 'g');
+
+function flattenSpans(text) {
+  let s = text;
+  for (let i = 0; i < 8; i++) {
+    const next = s.replace(anySpanRe(), '$1');
+    if (next === s) return s;
+    s = next;
+  }
+  return s;
+}
+
+function enclosingSpan(pos) {
+  const v = editor.value;
+  const re = tagReFactory();
+  const stack = [];
+  let m, found = null;
+  while ((m = re.exec(v))) {
+    if (m[3]) {
+      const open = stack.pop();
+      if (!found && open && pos >= open.openEnd && pos <= m.index) {
+        found = { start: open.start, openEnd: open.openEnd, close: m.index, end: m.index + 7, color: open.color };
+      }
+    } else {
+      if (m.index >= pos) break;
+      stack.push({ start: m.index, openEnd: re.lastIndex, color: m[2] });
+    }
+  }
+  return found;
+}
+
+function makeSpan(color, inner) {
+  return '<span style="color:' + color + '">' + inner + '</span>';
+}
+
+function applyTextColor(c) {
+  if (!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c)) { toast('颜色格式不正确'); return; }
+  fgPalette.classList.remove('open');
+  let s = editor.selectionStart, e = editor.selectionEnd;
+  const v = editor.value;
+
+  if (s !== e) {
+    const sel = v.slice(s, e);
+    const whole = sel.match(new RegExp('^' + spanOpenStr + '([\\s\\S]*?)<\\/span>$'));
+    let from, to, inner, rep, innerPos;
+    if (whole) {
+      from = s; to = e; inner = whole[1];
+      rep = makeSpan(c, inner);
+      innerPos = from + rep.length - 7 - inner.length;
+    } else {
+      const enc = enclosingSpan(s);
+      if (enc && e <= enc.close) {
+        const prefix = v.slice(enc.openEnd, s), suffix = v.slice(e, enc.close);
+        const preHtml = prefix ? makeSpan(enc.color, flattenSpans(prefix)) : '';
+        const sufHtml = suffix ? makeSpan(enc.color, flattenSpans(suffix)) : '';
+        inner = flattenSpans(sel);
+        rep = preHtml + makeSpan(c, inner) + sufHtml;
+        from = enc.start; to = enc.end;
+        innerPos = from + preHtml.length + ('<span style="color:' + c + '">').length;
+      } else {
+        from = s; to = e; inner = flattenSpans(sel);
+        rep = makeSpan(c, inner);
+        innerPos = from + ('<span style="color:' + c + '">').length;
+      }
+    }
+    editor.setRangeText(rep, from, to, 'end');
+    const cp = innerPos + inner.length;
+    editor.setSelectionRange(cp, cp);
+    editor.focus();
+    onEdit();
+    return;
+  }
+
+  const enc = enclosingSpan(s);
+  if (enc) {
+    const open = '<span style="color:' + c + '">';
+    editor.setRangeText(open, enc.start, enc.openEnd, 'end');
+    const np = s + open.length - (enc.openEnd - enc.start);
+    editor.setSelectionRange(np, np);
+  } else {
+    const open = '<span style="color:' + c + '">';
+    editor.setRangeText(open + '</span>', s, s, 'end');
+    editor.setSelectionRange(s + open.length, s + open.length);
+  }
+  editor.focus();
+  onEdit();
+}
+
+function clearTextColor() {
+  fgPalette.classList.remove('open');
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  if (s === e) {
+    const enc = enclosingSpan(s);
+    if (!enc) { toast('光标不在有颜色的文字里'); return; }
+    const inner = editor.value.slice(enc.openEnd, enc.close);
+    const off = Math.max(0, Math.min(inner.length, s - enc.openEnd));
+    editor.setRangeText(inner, enc.start, enc.end, 'end');
+    editor.setSelectionRange(enc.start + off, enc.start + off);
+    editor.focus();
+    onEdit();
+    return;
+  }
+  const sel = editor.value.slice(s, e);
+  const rep = flattenSpans(sel);
+  if (rep === sel) { toast('选中的文字没有加颜色'); return; }
+  editor.setRangeText(rep, s, e, 'end');
+  editor.setSelectionRange(s, s + rep.length);
+  editor.focus();
+  onEdit();
+}
+
+['#1f2329','#c62828','#e53935','#fb8c00','#f9ab00','#43a047','#00897b','#1e88e5','#1a3d8f','#8e24aa','#d81b60','#757575'].forEach(c => {
+  const b = document.createElement('button');
+  b.style.background = c;
+  b.title = c;
+  b.onclick = () => applyTextColor(c);
+  $('#fgGrid').appendChild(b);
+});
+$('#btnFgColor').onclick = e => {
+  e.stopPropagation();
+  fgPalette.classList.toggle('open');
+};
+fgPalette.onclick = e => e.stopPropagation();
+document.addEventListener('click', () => fgPalette.classList.remove('open'));
+$('#fgApply').onclick = () => {
+  let v = $('#fgHex').value.trim();
+  if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v;
+  if (!/^#[0-9a-f]{6}$/i.test(v)) { toast('颜色格式要 #RRGGBB'); return; }
+  applyTextColor(v);
+};
+$('#fgHex').addEventListener('keydown', e => { if (e.key === 'Enter') $('#fgApply').click(); });
+$('#fgReset').onclick = clearTextColor;
+
+/* ============================================================ 与后台进程同生共死 */
+const SID = (() => {
+  let s = sessionStorage.getItem('mdstudio.sid');
+  if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('mdstudio.sid', s); }
+  return s;
+})();
+function pingServer() { fetch('/api/ping?id=' + encodeURIComponent(SID), { cache: 'no-store', headers: MD_TOKEN ? { 'x-md-token': MD_TOKEN } : {} }).catch(() => { }); }
+pingServer();
+setInterval(pingServer, 2000);
+window.addEventListener('pageshow', e => { if (e.persisted) pingServer(); });
+window.addEventListener('pagehide', e => {
+  if (e.persisted) return;
+  try { navigator.sendBeacon('/api/bye?id=' + encodeURIComponent(SID)); } catch (err) { }
+});
+
+/* ============================================================ 初始化 */
+(async function init() {
+  document.body.dataset.theme = localStorage.getItem('mdstudio.theme') === 'dark' ? 'dark' : 'light';
+  setView(state.view);
+
+  loadDrives();
+  loadRecent();
+
+  let root = state.root;
+  if (!root) { const h = await api('/api/health'); root = h.ok ? h.root : ''; }
+  if (root) await setRoot(root);
+
+  const qs = new URLSearchParams(location.search);
+  const wanted = qs.get('file') || localStorage.getItem('mdstudio.last');
+  if (wanted && await openFile(wanted, true)) {
+    if (qs.get('file')) { try { history.replaceState(null, '', '/'); } catch (e) { } }
+    return;
+  }
+  updateHeader(); updateDirty(); buildOutline(); updateCursor(); renderPreviewNow();
+})();
+</script>
+</body>
+</html>

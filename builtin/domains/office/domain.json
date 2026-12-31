@@ -1,0 +1,1178 @@
+{
+  "id": "office",
+  "name": "通用办公",
+  "order": 1,
+  "brief": "一级大类（通用办公），下辖办公与文书、营销与创意、数据与调研、财务与人力、法律合规、教育教学 6 个二级领域；内置 36 个专属工具，直接交付红头公文、合同修订表、透视与图表 Excel、海报 PNG/SVG、试卷三件套、还款与工资表、营销方案 PPT 及去AI味文案。",
+  "skillName": "通用办公专属技能",
+  "skillDesc": "通用办公大类实战技能：覆盖办公与文书、营销与创意、数据与调研、财务与人力、法律合规、教育教学 6 个二级领域，含 36 个专属工具调用方法与直接出成果模板。",
+  "subFields": [
+    "办公与文书",
+    "营销与创意",
+    "数据与调研",
+    "财务与人力",
+    "法律合规",
+    "教育教学"
+  ],
+  "keywords": [
+    "通用办公",
+    "办公",
+    "文书",
+    "营销",
+    "创意",
+    "数据",
+    "调研",
+    "财务",
+    "人力",
+    "法律",
+    "教育"
+  ],
+  "aliases": [
+    "公文写作",
+    "文案写作",
+    "文档表格",
+    "市场营销",
+    "创意设计",
+    "数据分析",
+    "调研检索",
+    "财务金融",
+    "人力行政",
+    "生活服务",
+    "去AI味",
+    "降AI",
+    "设计",
+    "调研",
+    "法务",
+    "人力资源",
+    "表格处理",
+    "表格公式",
+    "版式审查",
+    "日常事务",
+    "办公事务",
+    "行政事务",
+    "Office办公",
+    "办公软件操作",
+    "机关公文",
+    "行政公文",
+    "党政公文",
+    "内容创作",
+    "新媒体",
+    "写作",
+    "生活助手",
+    "个人生活",
+    "旅游",
+    "健康生活",
+    "公文",
+    "生活",
+    "差旅",
+    "排期",
+    "办公与文书",
+    "市场推广",
+    "运营策划",
+    "增长",
+    "视觉设计",
+    "平面设计",
+    "UI",
+    "美术",
+    "海报",
+    "海报设计",
+    "营销方案",
+    "营销与创意",
+    "数据分析师",
+    "统计分析",
+    "数据处理",
+    "行研",
+    "资料调研",
+    "研究分析",
+    "数据",
+    "行业调研",
+    "市场调研",
+    "信源核验",
+    "数据与调研",
+    "财税",
+    "会计",
+    "税务",
+    "理财",
+    "HR",
+    "人事",
+    "行政管理",
+    "人力",
+    "薪酬",
+    "工资",
+    "财务",
+    "招聘",
+    "财务与人力",
+    "合同审查",
+    "法律顾问",
+    "法律合规",
+    "教师",
+    "教学设计",
+    "教研",
+    "教育教学"
+  ],
+  "tools": [
+    {
+      "name": "office_csv_schema",
+      "description": "表格结构解析：读取工作区内 CSV 或 CSV 文本，生成行数与字段数据字典（推断类型、空值、示例值）",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "工作区内 CSV 相对路径（与 csvText 二选一）"
+          },
+          "csvText": {
+            "type": "string",
+            "description": "直接传入 CSV 文本内容"
+          }
+        }
+      }
+    },
+    {
+      "name": "office_formula_check",
+      "description": "Excel 公式检查：检查公式等号开头、括号与引号配对、常见函数名拼写并给出修正提示",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "formulas": {
+            "type": "array",
+            "description": "Excel 公式字符串数组（如 [\"=SUM(A1:A10)\"]）",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "formulas"
+        ]
+      }
+    },
+    {
+      "name": "office_docx_style_audit",
+      "description": "Word 版式合规审查：读取工作区内 .docx，核对是否 A4 纸张、页边距、字体是否含异形/艺术字、标题层级（Heading 1~3）是否规范并列出修改建议。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "工作区内 .docx 文件相对路径"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "office_sheet_summary",
+      "description": "Excel 数据汇总：读取工作区内真实 .xlsx 工作簿（非仅 CSV），输出各工作表预览与数值列求和、平均、最小、最大值汇总表。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "工作区内 .xlsx 文件相对路径"
+          },
+          "sheetName": {
+            "type": "string",
+            "description": "可选，仅汇总指定工作表"
+          },
+          "maxRows": {
+            "type": "number",
+            "description": "参与数值统计的最大行数，默认 500，最大 1000"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "office_date_calc",
+      "description": "日期计算：计算两日期之间自然日与工作日天数、加 N 天后的日期与星期（纯计算，不读文件）",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "起始日期，YYYY-MM-DD"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "可选，结束日期 YYYY-MM-DD"
+          },
+          "addDays": {
+            "type": "number",
+            "description": "可选，整数天数偏移（可正可负）"
+          }
+        },
+        "required": [
+          "startDate"
+        ]
+      }
+    },
+    {
+      "name": "office_schedule_check",
+      "description": "日程排期核查：检查一组事项的时间段是否重叠、是否超出工作时段并汇总占用时长",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "事项数组 [{ title, start: \"HH:MM\", end: \"HH:MM\" }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "workStart": {
+            "type": "string",
+            "description": "工作时段开始，默认 09:00"
+          },
+          "workEnd": {
+            "type": "string",
+            "description": "工作时段结束，默认 18:00"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "govdoc_format_check",
+      "description": "公文格式与文种检查：核对 15 种法定文种、标题文种、发文字号六角括号、序号、成文日期与结语规范",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "公文全文文本"
+          },
+          "expectedType": {
+            "type": "string",
+            "description": "可选，指定要求文种如 通知/请示/报告"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "govdoc_type_select",
+      "description": "公文文种选型：按行文目的描述推荐 1～3 个候选法定文种并给出区分要点",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "description": "行文目的或事项背景描述"
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      }
+    },
+    {
+      "name": "govdoc_redhead_docx",
+      "description": "按党政机关公文格式直接生成红头文件 .docx：红色发文机关标志、六角括号发文字号、红色分隔线、二号黑体标题、三号仿宋正文（28.8磅固定行距、首行缩进2字符）、黑体/楷体层级标题、右对齐落款日期、页边距上3.7/下3.5/左2.8/右2.6cm。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "保存路径，如 输出/关于××工作的通知.docx"
+          },
+          "issuer": {
+            "type": "string",
+            "description": "发文机关全称（如「××市××局」，无需写「文件」二字）"
+          },
+          "docNumber": {
+            "type": "string",
+            "description": "发文字号，如「×政发〔2026〕12号」（方括号会自动转六角括号）"
+          },
+          "title": {
+            "type": "string",
+            "description": "公文标题"
+          },
+          "recipients": {
+            "type": "string",
+            "description": "主送机关"
+          },
+          "blocks": {
+            "type": "array",
+            "description": "正文块数组：{type:\"paragraph\"|\"heading1\"|\"heading2\"|\"heading3\",text:\"...\"} 或纯字符串；也支持 {type:\"table\",headers,rows}"
+          },
+          "signoff": {
+            "type": "string",
+            "description": "落款单位名称（默认取 issuer）"
+          },
+          "dateText": {
+            "type": "string",
+            "description": "成文日期，如 2026-12-31"
+          },
+          "cc": {
+            "type": "string",
+            "description": "抄送机关（可选）"
+          },
+          "printer": {
+            "type": "string",
+            "description": "印发机关与日期（可选）"
+          }
+        },
+        "required": [
+          "path",
+          "issuer",
+          "title",
+          "blocks"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "copy_deai_clean",
+      "description": "文本去AI味专用：计算 0-100 的 AI 味指数与问题诊断，自动删除万能套话/机械序号/空洞虚词、把 AI 大词替换为平实说法并输出清洗后底稿与补人味建议",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "待诊断或去AI味的完整文本"
+          },
+          "mode": {
+            "type": "string",
+            "description": "clean（默认：诊断+清洗底稿）或 diagnose（只诊断不改原文）",
+            "enum": [
+              "clean",
+              "diagnose"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "copy_text_audit",
+      "description": "文案体检：统计字数/汉字数/段落数/阅读时长与 AI 味指数，扫描 AI 套话与广告极限词位置",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "待检查文案全文"
+          },
+          "platform": {
+            "type": "string",
+            "description": "可选，目标发布平台名称"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "copy_title_compare",
+      "description": "标题对比：对多个候选标题统计字数、钩子类型与目标字数偏离度，辅助挑选标题",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "titles": {
+            "type": "array",
+            "description": "候选标题字符串数组，至少 2 个",
+            "items": {
+              "type": "string"
+            }
+          },
+          "targetLen": {
+            "type": "number",
+            "description": "参考目标字数，默认 20"
+          }
+        },
+        "required": [
+          "titles"
+        ]
+      }
+    },
+    {
+      "name": "life_trip_budget",
+      "description": "旅行预算与行程排期检查：按日事项汇总分类费用、核对总预算结余或超支比例，并检查同日时间重叠与格式错误",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "budgetTotal": {
+            "type": "number",
+            "description": "总预算金额"
+          },
+          "days": {
+            "type": "array",
+            "description": "每日行程数组 [{ day, items: [{ title, start, end, cost, type }] }]",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "days"
+        ]
+      }
+    },
+    {
+      "name": "marketing_funnel_calc",
+      "description": "营销漏斗测算：按预算/CPM/CTR/CVR/客单价推算曝光→点击→订单→营收，算 CPC/CPA/ROAS 并支持目标营收反推预算",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "budget": {
+            "type": "number",
+            "description": "投放预算"
+          },
+          "impressions": {
+            "type": "number",
+            "description": "曝光量"
+          },
+          "cpm": {
+            "type": "number",
+            "description": "千次曝光成本"
+          },
+          "ctr": {
+            "type": "number",
+            "description": "点击率小数如 0.03"
+          },
+          "cvr": {
+            "type": "number",
+            "description": "转化率小数如 0.05"
+          },
+          "aov": {
+            "type": "number",
+            "description": "客单价"
+          },
+          "targetRevenue": {
+            "type": "number",
+            "description": "可选目标营收用于反推"
+          }
+        }
+      }
+    },
+    {
+      "name": "marketing_compliance_scan",
+      "description": "营销文案合规扫描：扫描广告极限词与医疗/金融收益承诺敏感词，标出位置、上下文片段与合规提示",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "营销文案全文"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "marketing_plan_deck",
+      "description": "直接产出营销活动方案汇报 PPT（.pptx）与渠道预算/曝光点击转化测算 Excel（.xlsx）方案包。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "outputDir": {
+            "type": "string",
+            "description": "输出目录"
+          },
+          "campaign": {
+            "type": "string",
+            "description": "活动主题名称"
+          },
+          "objective": {
+            "type": "string",
+            "description": "核心目标说明"
+          },
+          "budget": {
+            "type": "number",
+            "description": "总预算（元）"
+          },
+          "channels": {
+            "type": "array",
+            "description": "渠道数组：[{name,budget} 或 {name,sharePct,cpm,ctrPct,cvrPct}]"
+          },
+          "phases": {
+            "type": "array",
+            "description": "阶段排期：[{name,timeRange,actions}]"
+          }
+        },
+        "required": [
+          "outputDir",
+          "campaign",
+          "budget",
+          "channels"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "design_contrast_check",
+      "description": "配色对比度检测：按 WCAG 2.1 计算前景色与背景色对比度比值并判定正文 AA/AAA 与大字号 AA 是否达标",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "foreground": {
+            "type": "string",
+            "description": "前景色 HEX 如 #333333"
+          },
+          "background": {
+            "type": "string",
+            "description": "背景色 HEX 如 #FFFFFF"
+          },
+          "pairs": {
+            "type": "array",
+            "description": "可选批量配色数组 [{ foreground, background, label }]",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "design_palette_suggest",
+      "description": "配色方案生成：以基础色 HEX 按邻近/互补/三角/单色方案生成 4 个协调色值并附白底对比度参考",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "baseColor": {
+            "type": "string",
+            "description": "基础色 HEX 如 #2B6CB0"
+          },
+          "scheme": {
+            "type": "string",
+            "description": "方案：analogous（默认）/ complementary / triadic / monochromatic"
+          }
+        },
+        "required": [
+          "baseColor"
+        ]
+      }
+    },
+    {
+      "name": "design_poster_render",
+      "description": "直接设计并生成海报成品图片：产出矢量 SVG 设计稿 + 本机 Edge 渲染的高清 PNG 图（内置小红书竖版 xhs、故事全屏 story、横幅 banner、方图 square 预设，ocean/coral/ink/forest 四套配色与 bold/split 两种版式）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "outputPath": {
+            "type": "string",
+            "description": "输出基础路径（自动写 .svg 与 .png）"
+          },
+          "title": {
+            "type": "string",
+            "description": "海报主标题"
+          },
+          "subtitle": {
+            "type": "string",
+            "description": "副标题"
+          },
+          "points": {
+            "type": "array",
+            "description": "核心要点短句（2～5 条）",
+            "items": {
+              "type": "string",
+              "description": "要点"
+            }
+          },
+          "badge": {
+            "type": "string",
+            "description": "顶部角标文字"
+          },
+          "footer": {
+            "type": "string",
+            "description": "底部一行信息"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "xhs",
+              "story",
+              "banner",
+              "square"
+            ]
+          },
+          "palette": {
+            "type": "string",
+            "enum": [
+              "ocean",
+              "coral",
+              "ink",
+              "forest"
+            ]
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "bold",
+              "split"
+            ]
+          }
+        },
+        "required": [
+          "outputPath",
+          "title"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "data_profile_csv",
+      "description": "数据画像：读取 CSV 统计总行数/重复行，数值列均值/标准差/分位数/极值与文本列 Top5 高频值",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "工作区内 CSV 相对路径（与 csvText 二选一）"
+          },
+          "csvText": {
+            "type": "string",
+            "description": "CSV 文本内容"
+          },
+          "maxSample": {
+            "type": "number",
+            "description": "样本预留参数，默认 5"
+          }
+        }
+      }
+    },
+    {
+      "name": "data_period_compare",
+      "description": "环比/同比对比计算：对本期与上期数值或数组逐项计算增减额与增长率，合计基期为 0 时明确提示不可算百分比",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "description": "本期数值或数值数组"
+          },
+          "previous": {
+            "description": "上期/基期数值或数值数组"
+          },
+          "labels": {
+            "type": "array",
+            "description": "可选项目标签数组",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "current",
+          "previous"
+        ]
+      }
+    },
+    {
+      "name": "data_pivot_export",
+      "description": "读取工作区内 .xlsx 或 .csv，按筛选条件过滤并按 groupBy 分组计算 sum/avg/count/max/min 聚合，直接生成带「汇总结果」与「明细」双 Sheet 的 Excel 文件并返回预览。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "源表格路径（工作区内 .xlsx 或 .csv）"
+          },
+          "outputPath": {
+            "type": "string",
+            "description": "输出 .xlsx 路径"
+          },
+          "sheetName": {
+            "type": "string",
+            "description": "源 Sheet 名称（可选）"
+          },
+          "groupBy": {
+            "type": "array",
+            "description": "分组列名数组",
+            "items": {
+              "type": "string",
+              "description": "列名"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "description": "统计指标数组：[{column,agg:\"sum|avg|count|max|min\",name}]"
+          },
+          "filters": {
+            "type": "array",
+            "description": "筛选条件数组：[{column,op:\"eq|neq|gt|gte|lt|lte|contains\",value}]"
+          },
+          "sortBy": {
+            "type": "string",
+            "description": "结果排序列名（可选）"
+          }
+        },
+        "required": [
+          "path",
+          "groupBy",
+          "metrics"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "data_chart_render",
+      "description": "把数据直接画成图表文件：生成矢量 SVG 并用本机 Edge/Chrome 高清渲染为 PNG 图片（支持柱状 bar、折线 line、饼图 pie，支持多系列），可直接插入报告或发送。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "outputPath": {
+            "type": "string",
+            "description": "输出基础路径（如 输出/销售趋势，自动写 .svg 与 .png）"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "line",
+              "pie"
+            ],
+            "description": "图表类型"
+          },
+          "title": {
+            "type": "string",
+            "description": "图表标题"
+          },
+          "labels": {
+            "type": "array",
+            "description": "分类标签数组",
+            "items": {
+              "type": "string",
+              "description": "标签"
+            }
+          },
+          "values": {
+            "type": "array",
+            "description": "数值数组（单系列）",
+            "items": {
+              "type": "number",
+              "description": "数值"
+            }
+          },
+          "series": {
+            "type": "array",
+            "description": "多系列数组：[{name,values:[...]}]"
+          },
+          "seriesName": {
+            "type": "string",
+            "description": "单系列图例名称（可选）"
+          },
+          "width": {
+            "type": "integer",
+            "description": "宽度像素，默认 1200"
+          },
+          "height": {
+            "type": "integer",
+            "description": "高度像素，默认 760"
+          }
+        },
+        "required": [
+          "outputPath",
+          "type",
+          "title",
+          "labels",
+          "values"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "research_source_audit",
+      "description": "信源交叉核验：解析来源 URL 统计独立主域名数与证据等级，并核对各关键主张是否有至少 2 个独立主域名支撑",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "description": "来源数组 [{ title, url, publisher, claims: [支持的主张] }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "keyClaims": {
+            "type": "array",
+            "description": "待核验关键主张列表",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "sources"
+        ]
+      }
+    },
+    {
+      "name": "research_report_docx",
+      "description": "把调研结论、分节内容、表格与信源汇编成正式调研报告 Word（.docx），末尾自动生成「信源与可信度核验附录」表（自动识别标注木马钓鱼、广告推广与来源属性）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "输出 .docx 路径"
+          },
+          "title": {
+            "type": "string",
+            "description": "报告标题"
+          },
+          "summary": {
+            "type": "string",
+            "description": "核心结论摘要"
+          },
+          "sections": {
+            "type": "array",
+            "description": "章节数组：[{heading,paragraphs:[],bullets:[],table:{headers,rows}}]"
+          },
+          "sources": {
+            "type": "array",
+            "description": "信源数组：[{title,url,publisher,note}]"
+          }
+        },
+        "required": [
+          "path",
+          "title",
+          "sections"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "finance_ratios",
+      "description": "财务比率计算：按输入财务数据计算毛利率、净利率、流动/速动比率、资产负债率、ROA、ROE 并展示公式代入",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "revenue": {
+            "type": "number",
+            "description": "营业收入"
+          },
+          "cogs": {
+            "type": "number",
+            "description": "营业成本"
+          },
+          "netProfit": {
+            "type": "number",
+            "description": "净利润"
+          },
+          "totalAssets": {
+            "type": "number",
+            "description": "总资产"
+          },
+          "currentAssets": {
+            "type": "number",
+            "description": "流动资产"
+          },
+          "inventory": {
+            "type": "number",
+            "description": "存货"
+          },
+          "currentLiabilities": {
+            "type": "number",
+            "description": "流动负债"
+          },
+          "totalLiabilities": {
+            "type": "number",
+            "description": "总负债"
+          },
+          "equity": {
+            "type": "number",
+            "description": "股东权益/净资产"
+          }
+        }
+      }
+    },
+    {
+      "name": "finance_cashflow_npv",
+      "description": "投资现金流测算：按期初至终期现金流序列精确计算 NPV、IRR、静态投资回收期与未来流入现值",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cashFlows": {
+            "type": "array",
+            "description": "按期现金流数组，第 0 期通常为负的初始投资",
+            "items": {
+              "type": "number"
+            }
+          },
+          "discountRate": {
+            "type": "number",
+            "description": "折现率小数，默认 0.08"
+          }
+        },
+        "required": [
+          "cashFlows"
+        ]
+      }
+    },
+    {
+      "name": "finance_loan_schedule",
+      "description": "精确计算贷款还款计划并生成 Excel：等额本息/等额本金两种方式与对比、逐期月供、本金、利息、剩余本金、累计利息及合计行。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "输出 .xlsx 路径"
+          },
+          "principal": {
+            "type": "number",
+            "description": "贷款本金（元）"
+          },
+          "annualRatePct": {
+            "type": "number",
+            "description": "年利率百分数（如 3.3）"
+          },
+          "months": {
+            "type": "integer",
+            "description": "还款期数（1～600）"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "equal_payment",
+              "equal_principal"
+            ],
+            "description": "equal_payment 等额本息 / equal_principal 等额本金"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "首期日期 YYYY-MM-DD（可选）"
+          }
+        },
+        "required": [
+          "path",
+          "principal",
+          "annualRatePct",
+          "months"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "hr_jd_compliance",
+      "description": "招聘启事合规检查：扫描性别、婚育、年龄、户籍地域与院校歧视敏感表述并给出合规改写建议",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "招聘 JD 全文"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "hr_weighted_score",
+      "description": "考核评分加权排名：按维度权重归一化，支持多人打分去最高最低分取均值后折算百分制排名",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dimensions": {
+            "type": "array",
+            "description": "维度数组 [{ name, weight, maxScore(默认5) }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "candidates": {
+            "type": "array",
+            "description": "候选人数组 [{ name, scores: [各维度分数或数组] }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "dropExtreme": {
+            "type": "boolean",
+            "description": "多人评分是否去掉最高最低分，默认 false"
+          }
+        },
+        "required": [
+          "dimensions",
+          "candidates"
+        ]
+      }
+    },
+    {
+      "name": "hr_payroll_sheet",
+      "description": "生成工资表与个税测算 Excel：自动算加班费、应发、个人社保公积金、个税（按月税率表）与实发及全员合计行。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "输出 .xlsx 路径"
+          },
+          "month": {
+            "type": "string",
+            "description": "工资月份，如 2026-12"
+          },
+          "employees": {
+            "type": "array",
+            "description": "员工数组：[{name,baseSalary,bonus,allowance,overtimeHours,overtimeRate,socialInsurance,housingFund,specialDeduction}]"
+          }
+        },
+        "required": [
+          "path",
+          "month",
+          "employees"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "legal_clause_scan",
+      "description": "合同条款风险扫描：定位定金/订金、违约金、自动续约、单方解除、管辖、保密等条款行号与修改提示，并核对基础要素关键词",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "合同全文文本"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "legal_revision_table",
+      "description": "把合同审查意见生成正式的「合同修订对照表」Word（.docx）：条款位置、原条款原文、风险与问题分析、建议修订后条款四栏对照表，另存可编辑文件供法务谈判逐条核对。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "保存路径"
+          },
+          "contractTitle": {
+            "type": "string",
+            "description": "合同名称"
+          },
+          "partyInfo": {
+            "type": "string",
+            "description": "合同双方/审查范围说明（可选）"
+          },
+          "summary": {
+            "type": "string",
+            "description": "整体审查结论摘要"
+          },
+          "items": {
+            "type": "array",
+            "description": "修订项数组：[{clause,original,riskLevel:\"高|中|低\",issue,suggestion}]"
+          }
+        },
+        "required": [
+          "path",
+          "contractTitle",
+          "items"
+        ]
+      },
+      "writes": true
+    },
+    {
+      "name": "edu_blueprint_check",
+      "description": "命题双向细目核对：按知识点/题型/难度/题量/单题分值核对总分与目标分差，并统计各难度占比与目标偏差",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "细目数组 [{ knowledge, type, difficulty: \"易\"|\"中\"|\"难\", count, scorePerItem }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "targetTotal": {
+            "type": "number",
+            "description": "目标满分，默认 100"
+          },
+          "targetRatio": {
+            "type": "object",
+            "description": "可选目标难度占比对象如 {\"易\":0.6,\"中\":0.3,\"难\":0.1}"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "edu_rubric_score",
+      "description": "量规加权计分：按维度权重归一化后对多个评价对象打分并折算百分制排名",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dimensions": {
+            "type": "array",
+            "description": "维度数组 [{ name, weight, maxScore(默认5) }]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "评价对象数组 [{ name, scores: [各维度分数或分数数组] }]",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "dimensions",
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "edu_exam_pack",
+      "description": "一次生成可直接打印的整套考试材料 3 个可编辑文件：学生试卷 .docx、教师参考答案与解析 .docx、题型与双向细目统计 .xlsx；自动核对各题分值合计。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "outputDir": {
+            "type": "string",
+            "description": "输出目录，如 输出/高一数学期中"
+          },
+          "title": {
+            "type": "string",
+            "description": "试卷标题"
+          },
+          "subject": {
+            "type": "string",
+            "description": "科目名称"
+          },
+          "durationMin": {
+            "type": "integer",
+            "description": "考试时长分钟，默认 90"
+          },
+          "totalScore": {
+            "type": "number",
+            "description": "期望满分（用于核对分值合计）"
+          },
+          "questions": {
+            "type": "array",
+            "description": "题目数组：[{type:\"single|multi|judge|fill|short|essay\",stem,options:[],score,answer,analysis,knowledge}]"
+          }
+        },
+        "required": [
+          "outputDir",
+          "title",
+          "questions"
+        ]
+      },
+      "writes": true
+    }
+  ]
+}
